@@ -1711,7 +1711,7 @@ function renderChat(){
   const sub = document.getElementById("chatSub");
   if(sub){
     const prov = aiSettings().provider || "mock";
-    sub.textContent = prov==="gemini" ? (aiKey() ? ("Gemini · "+(aiSettings().model||"gemini-3.8-flash")) : "Gemini selected — add your API key in Settings") : "Built-in offline. Ask, add tasks, log findings.";
+    sub.textContent = prov==="gemini" ? (aiKey() ? ("Gemini · "+(aiSettings().model||"gemini-3.5-flash-lite")) : "Gemini selected — add your API key in Settings") : "Built-in offline. Ask, add tasks, log findings.";
   }
   const msgs = state.assistant.messages || [];
   let h = "";
@@ -1919,7 +1919,7 @@ async function geminiAssistant(text, atts){
   const s = aiSettings();
   const key = aiKey();
   if(!key) return {reply:"Add your Gemini API key in Crew & Settings > AI assistant to use the hosted model. The built-in assistant still works without it."};
-  const model = s.model || "gemini-3.8-flash";
+  const model = s.model || "gemini-3.5-flash-lite";
   const url = "https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key);
   const parts = [];
   if(text) parts.push({text:text});
@@ -2134,8 +2134,8 @@ function viewSettings(){
   h += '</select></div>';
   h += '<div class="lrow"><div class="grow"><div class="nm">Gemini API key</div><div class="rl">Stored on this device only, not in backups</div></div>';
   h += '<input type="password" id="aiKeyInput" value="'+esc(aiKey())+'" placeholder="AIza..." style="max-width:160px;border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:12px"></div>';
-  h += '<div class="lrow"><div class="grow"><div class="nm">Gemini model</div><div class="rl">Default: gemini-3.8-flash</div></div>';
-  h += '<input id="aiModelInput" value="'+esc(ai.model||"gemini-3.8-flash")+'" placeholder="gemini-3.8-flash" style="max-width:180px;border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:12px"></div>';
+  h += '<div class="lrow"><div class="grow"><div class="nm">Gemini model</div><div class="rl">Default: gemini-3.5-flash-lite</div></div>';
+  h += '<input id="aiModelInput" value="'+esc(ai.model||"gemini-3.5-flash-lite")+'" placeholder="gemini-3.5-flash-lite" style="max-width:180px;border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:12px"></div>';
   h += '</div>';
 
   h += '<div class="sectitle">App</div><div class="list" style="margin-bottom:20px">';
