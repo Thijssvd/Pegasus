@@ -651,7 +651,7 @@ function seed(){
     yachts:[
       {id:"ytl",name:"YTL Princess",color:YCOLORS[0],status:"in-guests",nextArrival:""},
       {id:"journey",name:"The Journey",color:YCOLORS[1],status:"in-guests",nextArrival:""},
-      {id:"alexa",name:"Alexa of London",color:YCOLORS[2],status:"in-guests",nextArrival:""}
+      {id:"alexa",name:"Alexa",color:YCOLORS[2],status:"in-guests",nextArrival:""}
     ],
     crew, sops, tasks:[], meta:{lastExport:null},
     watchRoster:{}, walks:{}, findings:[], areas:buildAreas(),
@@ -699,6 +699,7 @@ function normalizeLoadedState(){
   if(!Array.isArray(state.watchDuties)) state.watchDuties = [];
   if(!state.watchDutyDone) state.watchDutyDone = {};
   if(!state.deletedTaskIds) state.deletedTaskIds = {};
+  for(const y of (state.yachts||[])){ if(y.id==="alexa" && y.name==="Alexa of London") y.name = "Alexa"; }
   ensureAreasState();
   normalizeSopsAndTasks();
   if(state.assistant && Array.isArray(state.assistant.messages) && state.assistant.messages.length>100) state.assistant.messages = state.assistant.messages.slice(-100);
@@ -945,7 +946,7 @@ function viewWeek(){
   let h = '<div class="toolbar">';
   h += '<h2>'+rangeLabel(mon)+'</h2>';
   h += '<div class="toolbar-row"><button class="btn lite sm" data-action="weekPrev">‹ Prev</button><button class="btn lite sm" data-action="weekThis">This week</button><button class="btn lite sm" data-action="weekNext">Next ›</button></div>';
-  h += '<div class="toolbar-row"><select class="dateinput" id="freqFilter">'+freqOptions()+'</select><button class="btn brass" data-action="addTask">+ Add task</button></div>';
+  h += '<div class="toolbar-row"><select class="dateinput" id="freqFilter">'+freqOptions()+'</select><button class="btn brass" data-action="addTask">+ Add task</button><button class="btn danger" data-action="clearWeekTasks">Clear week tasks</button></div>';
   h += '</div><div class="weekgrid">';
   for(let i=0;i<7;i++){
     const d = addDays(mon,i); const ds = ymd(d);
@@ -2398,6 +2399,23 @@ document.addEventListener("click",e=>{
   else if(a==="weekPrev"){ ui.date = ymd(addDays(mondayOf(parseYmd(ui.date)),-7)); render(); }
   else if(a==="weekNext"){ ui.date = ymd(addDays(mondayOf(parseYmd(ui.date)),7)); render(); }
   else if(a==="weekThis"){ ui.date = ymd(new Date()); render(); }
+  else if(a==="clearWeekTasks"){
+    const base = parseYmd(ui.date);
+    const mon = mondayOf(base);
+    const weekDates = [];
+    for(let i=0;i<7;i++) weekDates.push(ymd(addDays(mon,i)));
+    const count = state.tasks.filter(t=>weekDates.includes(t.date)).length;
+    if(count===0){ toast("No tasks this week"); return; }
+    openConfirmModal({title:"Clear week tasks", message:"Remove all "+count+" tasks for this week ("+rangeLabel(mon)+")? This cannot be undone.", action:"doClearWeekTasks", danger:true, confirmLabel:"Remove all"});
+  }
+  else if(a==="doClearWeekTasks"){
+    const base = parseYmd(ui.date);
+    const mon = mondayOf(base);
+    const weekDates = [];
+    for(let i=0;i<7;i++) weekDates.push(ymd(addDays(mon,i)));
+    state.tasks = state.tasks.filter(t=>!weekDates.includes(t.date));
+    closeModal(); render(); toast("Week tasks cleared");
+  }
   else if(a==="print"){ window.print(); }
   else if(a==="installApp"){ installPrompt(); }
   else if(a==="watchToday"){ ui.date = ymd(new Date()); render(); }
@@ -2572,10 +2590,7 @@ function importData(){
 }
 
 state = load() || seed();
-if(!state.meta) state.meta = {lastExport:null};
-if(!state.watchRoster) state.watchRoster = {};
-if(!state.walks) state.walks = {};
-if(!state.findings) state.findings = [];
+normalizeLoadedState();
 ensureAreasState();
 normalizeSopsAndTasks();
 ensureWeek(parseYmd(ui.date));
