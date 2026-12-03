@@ -923,7 +923,7 @@ function viewWeek(){
   h += '<button class="btn lite sm" data-action="weekThis">This week</button>';
   h += '<button class="btn lite sm" data-action="weekNext">Next ›</button>';
   h += '<h2 style="margin-left:6px">'+rangeLabel(mon)+'</h2>';
-  h += '<div class="spacer"></div><select class="dateinput" id="freqFilter">'+freqOptions()+'</select><button class="btn brass" data-action="addTask">+ Add task</button>';
+  h += '<div class="spacer"></div><select class="dateinput" id="freqFilter">'+freqOptions()+'</select><button class="btn brass" data-action="addTask">+ Add task</button><button class="btn danger" data-action="clearWeekTasks">Clear week tasks</button>';
   h += '</div><div class="weekgrid">';
   for(let i=0;i<7;i++){
     const d = addDays(mon,i); const ds = ymd(d);
@@ -2363,6 +2363,23 @@ document.addEventListener("click",e=>{
   else if(a==="weekPrev"){ ui.date = ymd(addDays(mondayOf(parseYmd(ui.date)),-7)); render(); }
   else if(a==="weekNext"){ ui.date = ymd(addDays(mondayOf(parseYmd(ui.date)),7)); render(); }
   else if(a==="weekThis"){ ui.date = ymd(new Date()); render(); }
+  else if(a==="clearWeekTasks"){
+    const base = parseYmd(ui.date);
+    const mon = mondayOf(base);
+    const weekDates = [];
+    for(let i=0;i<7;i++) weekDates.push(ymd(addDays(mon,i)));
+    const count = state.tasks.filter(t=>weekDates.includes(t.date)).length;
+    if(count===0){ alert("No tasks this week"); return; }
+    openConfirmModal({title:"Clear week tasks", message:"Remove all "+count+" tasks for this week ("+rangeLabel(mon)+")? This cannot be undone.", action:"doClearWeekTasks", danger:true, confirmLabel:"Remove all"});
+  }
+  else if(a==="doClearWeekTasks"){
+    const base = parseYmd(ui.date);
+    const mon = mondayOf(base);
+    const weekDates = [];
+    for(let i=0;i<7;i++) weekDates.push(ymd(addDays(mon,i)));
+    state.tasks = state.tasks.filter(t=>!weekDates.includes(t.date));
+    closeModal(); render(); alert("Week tasks cleared");
+  }
   else if(a==="print"){ window.print(); }
   else if(a==="installApp"){ installPrompt(); }
   else if(a==="watchToday"){ ui.date = ymd(new Date()); render(); }
