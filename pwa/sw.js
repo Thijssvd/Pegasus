@@ -1,4 +1,4 @@
-const CACHE_VERSION = "pegasus-v15";
+const CACHE_VERSION = "pegasus-v18";
 const ASSETS = [
   "./",
   "./index.html",

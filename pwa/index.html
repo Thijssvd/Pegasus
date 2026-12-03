@@ -2,17 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pegasus · Interior Ops</title>
-<meta name="description" content="Interior SOPs, schedules and delegation for yacht crew.">
-<meta name="theme-color" content="#0e2233">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Pegasus">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Pegasus · Interior Ops</title>
+  <meta name="description" content="Interior SOPs, schedules and delegation for yacht crew.">
+  <meta name="theme-color" content="#0e2233">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pegasus">
+  <meta name="format-detection" content="telephone=no">
 <style>
   :root{
     --navy:#0e2233; --navy2:#16324a; --navy3:#1e415c;
@@ -28,30 +29,50 @@
     --font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
   }
-  *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{margin:0;font-family:var(--font);background:var(--paper);color:var(--ink);line-height:1.4;font-size:16px;-webkit-font-smoothing:antialiased}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:var(--font);background:var(--paper);color:var(--ink);line-height:1.4;font-size:16px;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
   img,svg,video,iframe{max-width:100%;height:auto}
   iframe{display:block;border:0}
-  button{font-family:inherit;cursor:pointer}
-  select,input,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
+  button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  select,input,textarea{font-family:inherit;font-size:14px;color:var(--ink);-webkit-tap-highlight-color:transparent}
   .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
 
-  header.app{background:var(--navy);color:#fff;padding:14px 0 12px;border-bottom:3px solid var(--brass)}
-  .brandrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-  .brand{font-family:var(--serif);font-size:26px;letter-spacing:.3px;line-height:1}
-  .brand span{display:block;font-family:var(--font);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass2);margin-top:5px;font-weight:600}
-  .hdr-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .crewsel{display:flex;align-items:center;gap:6px;font-size:12px;color:#c7d3de;text-transform:uppercase;letter-spacing:1px}
-  .crewsel select{background:var(--navy3);color:#fff;border:1px solid #2c5473;border-radius:8px;padding:7px 9px;font-size:13px}
+  /* Touch feedback */
+  .btn:active,.mini:active,.stbtn:active,.ychip:active,.tab:active,.ghost:active,.fab:active,
+  .areacard:active,.wcard:active,.lrow:active,.photo:active,.chip-att:active,.tag:active{
+    opacity:.8;transform:scale(.98)
+  }
+  .stbtn:active{transform:scale(.95)}
+  @media(hover:hover){
+    .btn:hover{background:var(--navy2)}
+    .btn.brass:hover{background:var(--brass2)}
+    .btn.lite:hover{background:var(--gray-bg)}
+    .btn.danger:hover{background:#fbeeec}
+    .ghost:hover{background:var(--navy3)}
+    .mini:hover{background:var(--gray-bg)}
+    .tab:hover{color:var(--ink)}
+    .ychip:hover{border-color:#3a6b94;background:rgba(255,255,255,.08)}
+    .areacard:hover{border-color:var(--brass)}
+    .wcard:hover{background:#fbfbf8}
+    .lrow:hover{background:#fcfbf7}
+  }
+
+  header.app{background:var(--navy);color:#fff;padding:12px 0 10px;border-bottom:3px solid var(--brass)}
+  .brandrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .brand{font-family:var(--serif);font-size:24px;letter-spacing:.3px;line-height:1}
+  .brand span{display:block;font-family:var(--font);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--brass2);margin-top:4px;font-weight:600}
+  .hdr-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .crewsel{display:flex;align-items:center;gap:6px;font-size:11px;color:#c7d3de;text-transform:uppercase;letter-spacing:1px}
+  .crewsel select{background:var(--navy3);color:#fff;border:1px solid #2c5473;border-radius:8px;padding:8px 10px;font-size:14px;min-height:44px}
   .ghost{background:transparent;color:#fff;border:1px solid #2c5473;border-radius:8px;padding:8px 12px;font-size:13px}
   .ghost:hover{background:var(--navy3)}
   .navtoggle{display:none}
 
-  .yachtbar{display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  .yachtbar{display:flex;gap:6px;margin-top:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .yachtbar::-webkit-scrollbar{display:none}
-  .ychip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:20px;border:1px solid #2c5473;background:rgba(255,255,255,.04);color:#dfe8ef;font-size:13px;white-space:nowrap}
-  .ychip .dot{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
+  .ychip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:20px;border:1px solid #2c5473;background:rgba(255,255,255,.04);color:#dfe8ef;font-size:13px;white-space:nowrap;min-height:40px}
+  .ychip .dot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
   .ychip.active{background:var(--brass);color:var(--navy);border-color:var(--brass);font-weight:600}
   .ychip.active .dot{background:var(--navy)}
 
@@ -63,10 +84,15 @@
   .tab:hover{color:var(--ink)}
 
   main{padding:18px 0 80px}
-  .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .toolbar{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-bottom:16px}
   .toolbar h2{font-family:var(--serif);font-size:21px;margin:0;font-weight:600;color:var(--navy)}
-  .toolbar .spacer{flex:1}
-  .btn{background:var(--navy);color:#fff;border:none;border-radius:9px;padding:9px 14px;font-size:13px;font-weight:600}
+  .toolbar .spacer{display:none}
+  .toolbar-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .toolbar-row > *{flex:1 1 auto}
+  .toolbar-row .btn{flex:0 0 auto}
+  .toolbar-row .dateinput{flex:1 1 140px}
+  .toolbar-row select.dateinput{flex:1 1 140px}
+  .btn{background:var(--navy);color:#fff;border:none;border-radius:9px;padding:10px 16px;font-size:14px;font-weight:600}
   .btn:hover{background:var(--navy2)}
   .btn.brass{background:var(--brass);color:var(--navy)}
   .btn.brass:hover{background:var(--brass2)}
@@ -74,27 +100,27 @@
   .btn.lite:hover{background:var(--gray-bg)}
   .btn.danger{background:#fff;color:var(--red);border:1px solid #e6c8c3}
   .btn.danger:hover{background:#fbeeec}
-  .btn.sm{padding:6px 10px;font-size:12px}
-  .seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden;background:#fff}
-  .seg button{background:#fff;border:none;padding:8px 12px;font-size:13px;color:var(--ink2)}
+  .btn.sm{padding:8px 12px;font-size:13px}
+  .seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden;background:#fff;width:100%}
+  .seg button{background:#fff;border:none;padding:10px 12px;font-size:14px;color:var(--ink2);flex:1;min-height:44px}
   .seg button.active{background:var(--navy);color:#fff}
   .dateinput{border:1px solid var(--line2);border-radius:9px;padding:8px 10px;background:#fff;font-size:13px}
 
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
-  .ysec{margin-bottom:20px}
-  .yhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding:0 2px}
-  .yhead .ydot{width:11px;height:11px;border-radius:50%}
-  .yhead .yname{font-weight:700;font-size:15px;color:var(--navy)}
-  .yhead .yprog{margin-left:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
-  .minibar{width:90px;height:6px;border-radius:4px;background:var(--gray-bg);overflow:hidden}
+  .ysec{margin-bottom:16px}
+  .yhead{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:0 4px;flex-wrap:wrap}
+  .yhead .ydot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+  .yhead .yname{font-weight:700;font-size:15px;color:var(--navy);flex:1 1 auto;min-width:120px}
+  .yhead .yprog{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1 1 100%;margin-top:4px;margin-left:0}
+  .minibar{width:90px;height:6px;border-radius:4px;background:var(--gray-bg);overflow:hidden;flex:1 1 100px}
   .minibar > i{display:block;height:100%;background:var(--green);border-radius:4px;transition:width .2s}
 
   .tasks{display:flex;flex-direction:column;gap:8px}
-  .task{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:11px 12px;background:#fff;border:1px solid var(--line);border-radius:11px}
+  .task{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;padding:12px;background:#fff;border:1px solid var(--line);border-radius:11px}
   .task.st-doing{border-color:#ecd9ae;background:#fffdf7}
   .task.st-done{background:#fafbf9;border-color:#dfe9e1}
   .task.st-done .tname{color:var(--muted);text-decoration:line-through}
-  .stbtn{width:34px;height:34px;border-radius:50%;border:2px solid var(--line2);background:#fff;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;color:var(--muted);flex:0 0 auto}
+  .stbtn{width:44px;height:44px;border-radius:50%;border:2px solid var(--line2);background:#fff;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;color:var(--muted);flex:0 0 44px}
   .st-todo .stbtn{border-color:#cfd6dc}
   .st-doing .stbtn{border-color:var(--amber);color:var(--amber);background:var(--amber-bg)}
   .st-done .stbtn{border-color:var(--green);color:#fff;background:var(--green)}
@@ -102,9 +128,9 @@
   .tname{font-weight:600;font-size:14px;color:var(--ink)}
   .tmeta{font-size:12px;color:var(--muted);margin-top:2px}
   .tnote{font-size:12px;color:var(--ink2);margin-top:4px;padding:5px 8px;background:var(--amber-bg);border-radius:7px;display:inline-block}
-  .tctl{display:flex;align-items:center;gap:6px}
-  .tctl select{border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:12px;background:#fff;max-width:130px}
-  .mini{background:#fff;border:1px solid var(--line2);border-radius:8px;padding:6px 9px;font-size:12px;color:var(--ink2)}
+  .tctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .tctl select{border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font-size:13px;background:#fff;max-width:130px;min-height:44px}
+  .mini{background:#fff;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--ink2);min-height:44px}
   .mini:hover{background:var(--gray-bg)}
   .empty{padding:22px;text-align:center;color:var(--muted);font-size:14px;background:#fff;border:1px dashed var(--line2);border-radius:11px}
 
@@ -138,7 +164,8 @@
   .pbar{flex:1;height:10px;background:var(--gray-bg);border-radius:6px;overflow:hidden;min-width:60px}
   .pbar > i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#4a9c7a);border-radius:6px}
   .yrow .pv{font-size:12px;color:var(--muted);width:70px;text-align:right}
-  .sectitle{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700;margin:0 0 10px}
+  .sectitle{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700;margin:0 0 8px}
+  .toolbar .sectitle{margin:0;font-size:11px;flex:1 1 auto;min-width:100px}
 
   .sopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
   .sop{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
@@ -161,21 +188,21 @@
   .lrow .rl{font-size:12px;color:var(--muted)}
   .swatch{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line2)}
 
-  .modal{position:fixed;inset:0;background:rgba(14,34,51,.5);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;overflow:auto}
+  .modal{position:fixed;inset:0;background:rgba(14,34,51,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:0;overflow:auto}
   .modal.hidden{display:none}
-  .sheet{background:#fff;border-radius:16px;width:100%;max-width:560px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden}
-  .sheet-hd{background:var(--navy);color:#fff;padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
+  .sheet{background:#fff;border-radius:16px 16px 0 0;width:100%;max-width:560px;box-shadow:0 -4px 24px rgba(0,0,0,.15);overflow:hidden;max-height:90vh;display:flex;flex-direction:column}
+  .sheet-hd{background:var(--navy);color:#fff;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
   .sheet-hd h3{margin:0;font-family:var(--serif);font-size:19px;font-weight:600}
-  .sheet-hd button{background:none;border:none;color:#fff;font-size:24px;line-height:1;padding:0 4px}
-  .sheet-bd{padding:18px}
+  .sheet-hd button{background:none;border:none;color:#fff;font-size:24px;line-height:1;padding:0 4px;min-width:44px;min-height:44px}
+  .sheet-bd{padding:18px;overflow:auto;flex:1}
   .field{margin-bottom:13px}
   .field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.7px;font-weight:700;color:var(--muted);margin-bottom:5px}
-  .field input,.field select,.field textarea{width:100%;border:1px solid var(--line2);border-radius:9px;padding:9px 11px;background:#fff}
+  .field input,.field select,.field textarea{width:100%;border:1px solid var(--line2);border-radius:9px;padding:10px 12px;background:#fff;font-size:16px;min-height:44px}
   .field input[type=checkbox]{width:auto;padding:0;margin:0}
   .field textarea{min-height:90px;resize:vertical;line-height:1.45}
   .fieldrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .hint{font-size:11px;color:var(--muted);margin-top:4px}
-  .sheet-ft{display:flex;justify-content:flex-end;gap:8px;padding:0 18px 18px}
+  .sheet-ft{display:flex;justify-content:flex-end;gap:8px;padding:0 18px 18px;flex-shrink:0}
   .hidden{display:none!important}
 
   .barwrap{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line)}
@@ -211,25 +238,25 @@
   .photo img{width:100%;height:100%;object-fit:cover;display:block;background:var(--gray-bg)}
   .photodel{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:none;background:rgba(14,34,51,.72);color:#fff;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
 
-  .fab{position:fixed;right:18px;bottom:18px;z-index:40;background:var(--navy);color:#fff;border:none;border-radius:24px;padding:12px 16px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  .fab{position:fixed;right:18px;bottom:18px;z-index:40;background:var(--navy);color:#fff;border:none;border-radius:24px;padding:12px 16px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);min-height:48px;min-width:48px}
   .fab:hover{background:var(--navy2)}
   .chatpanel{position:fixed;right:18px;bottom:18px;width:390px;max-width:calc(100vw - 24px);height:70vh;max-height:620px;z-index:45;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.28);overflow:hidden}
   .chatpanel.hidden{display:none}
-  .chat-hd{background:var(--navy);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .chat-hd{background:var(--navy);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-shrink:0}
   .chat-hd b{font-family:var(--serif);font-size:16px}
   .chat-sub{font-size:11px;color:#c7d3de;margin-top:2px}
-  .chat-hd button{background:none;border:none;color:#fff;font-size:22px;line-height:1;cursor:pointer}
-  .chat-messages{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--paper)}
+  .chat-hd button{background:none;border:none;color:#fff;font-size:22px;line-height:1;cursor:pointer;min-width:44px;min-height:44px}
+  .chat-messages{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--paper);min-height:0}
   .chatmsg{display:flex;flex-direction:column;max-width:100%}
   .chatmsg.u{align-items:flex-end}
-  .chatmsg .bubble{font-size:13px;line-height:1.45;padding:8px 11px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--ink);white-space:pre-wrap}
+  .chatmsg .bubble{font-size:13px;line-height:1.45;padding:8px 11px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--ink);white-space:pre-wrap;max-width:85%}
   .chatmsg.u .bubble{background:var(--navy);color:#fff;border-color:var(--navy)}
   .att{font-size:11px;color:var(--muted);margin-bottom:2px}
   .actcard{margin-top:6px;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;background:#fffdf7}
   .actrow{font-size:12.5px;color:var(--ink2);margin:3px 0}
   .actbtns{display:flex;gap:6px;margin-top:6px}
-  .chat-input{display:flex;gap:6px;align-items:center;padding:10px;border-top:1px solid var(--line);background:#fff}
-  .chat-input input{flex:1;border:1px solid var(--line2);border-radius:9px;padding:9px 11px;font-size:13px}
+  .chat-input{display:flex;gap:6px;align-items:center;padding:10px;border-top:1px solid var(--line);background:#fff;flex-wrap:wrap;flex-shrink:0}
+  .chat-input input{flex:1 1 200px;border:1px solid var(--line2);border-radius:9px;padding:10px 12px;font-size:16px;min-height:48px}
   .chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 10px}
   .chip-att{font-size:11px;background:var(--gray-bg);border-radius:20px;padding:3px 9px;color:var(--ink2)}
 
@@ -624,7 +651,7 @@ function seed(){
     yachts:[
       {id:"ytl",name:"YTL Princess",color:YCOLORS[0],status:"in-guests",nextArrival:""},
       {id:"journey",name:"The Journey",color:YCOLORS[1],status:"in-guests",nextArrival:""},
-      {id:"alexa",name:"Alexa of London",color:YCOLORS[2],status:"in-guests",nextArrival:""}
+      {id:"alexa",name:"Alexa",color:YCOLORS[2],status:"in-guests",nextArrival:""}
     ],
     crew, sops, tasks:[], meta:{lastExport:null},
     watchRoster:{}, walks:{}, findings:[], areas:buildAreas(),
@@ -672,6 +699,7 @@ function normalizeLoadedState(){
   if(!Array.isArray(state.watchDuties)) state.watchDuties = [];
   if(!state.watchDutyDone) state.watchDutyDone = {};
   if(!state.deletedTaskIds) state.deletedTaskIds = {};
+  for(const y of (state.yachts||[])){ if(y.id==="alexa" && y.name==="Alexa of London") y.name = "Alexa"; }
   ensureAreasState();
   normalizeSopsAndTasks();
   if(state.assistant && Array.isArray(state.assistant.messages) && state.assistant.messages.length>100) state.assistant.messages = state.assistant.messages.slice(-100);
@@ -864,14 +892,14 @@ function taskCard(t){
   const s = t.sopId ? state.sops.find(x=>x.id===t.sopId) : null;
   const meta = (s?esc(freqShort(s))+" · ":"")+esc(t.category)+(t.dur?" · "+t.dur+"m":"")+" · "+esc(y?y.name:"");
   let h = '<article class="task st-'+t.status+'">';
-  h += '<button class="stbtn" data-action="cycle" data-id="'+t.id+'" title="Change status">'+stIcon(t.status)+'</button>';
+  h += '<button class="stbtn" data-action="cycle" data-id="'+t.id+'" title="Change status" aria-label="Status: '+t.status+'">'+stIcon(t.status)+'</button>';
   h += '<div class="tinfo"><div class="tname">'+esc(t.title)+'</div><div class="tmeta">'+meta+'</div>';
   if(t.note) h += '<div class="tnote">'+esc(t.note)+'</div>';
   h += '</div>';
-  h += '<div class="tctl"><select data-action="assign" data-id="'+t.id+'" title="Assign to">'+crewOptions(t.assignee)+'</select>';
-  h += '<button class="mini" data-action="note" data-id="'+t.id+'" title="Add note">Note</button>';
-  h += '<button class="mini" data-action="editTask" data-id="'+t.id+'" title="Edit task">Edit</button>';
-  h += '<button class="mini" data-action="delTask" data-id="'+t.id+'" title="Remove task" style="color:#b5483d">Remove</button></div>';
+  h += '<div class="tctl"><select data-action="assign" data-id="'+t.id+'" title="Assign to" aria-label="Assign crew">'+crewOptions(t.assignee)+'</select>';
+  h += '<button class="mini" data-action="note" data-id="'+t.id+'" title="Add note" aria-label="Add note">Note</button>';
+  h += '<button class="mini" data-action="editTask" data-id="'+t.id+'" title="Edit task" aria-label="Edit task">Edit</button>';
+  h += '<button class="mini" data-action="delTask" data-id="'+t.id+'" title="Remove task" style="color:#b5483d" aria-label="Remove task">Remove</button></div>';
   h += '</article>';
   return h;
 }
@@ -889,11 +917,8 @@ function viewToday(){
   const yachts = ui.yacht==="all" ? state.yachts : state.yachts.filter(y=>y.id===ui.yacht);
   let h = '<div class="toolbar">';
   h += '<h2>'+fmtDate(d)+'</h2>';
-  h += '<div class="spacer"></div>';
-  h += '<select class="dateinput" id="freqFilter">'+freqOptions()+'</select>';
-  h += '<input class="dateinput" type="date" id="datePick" value="'+ds+'">';
-  h += '<button class="btn lite" data-action="todayJump">Today</button>';
-  h += '<button class="btn brass" data-action="addTask">+ Add task</button>';
+  h += '<div class="toolbar-row"><select class="dateinput" id="freqFilter">'+freqOptions()+'</select><input class="dateinput" type="date" id="datePick" value="'+ds+'"></div>';
+  h += '<div class="toolbar-row"><button class="btn lite" data-action="todayJump">Today</button><button class="btn brass" data-action="addTask">+ Add task</button></div>';
   h += '</div>';
 
   let totalTasks=0;
@@ -919,11 +944,17 @@ function viewWeek(){
   ensureWeek(base);
   const todayDs = ymd(new Date());
   let h = '<div class="toolbar">';
+<<<<<<< HEAD
   h += '<button class="btn lite sm" data-action="weekPrev">‹ Prev</button>';
   h += '<button class="btn lite sm" data-action="weekThis">This week</button>';
   h += '<button class="btn lite sm" data-action="weekNext">Next ›</button>';
   h += '<h2 style="margin-left:6px">'+rangeLabel(mon)+'</h2>';
   h += '<div class="spacer"></div><select class="dateinput" id="freqFilter">'+freqOptions()+'</select><button class="btn brass" data-action="addTask">+ Add task</button><button class="btn danger" data-action="clearWeekTasks">Clear week tasks</button>';
+=======
+  h += '<h2>'+rangeLabel(mon)+'</h2>';
+  h += '<div class="toolbar-row"><button class="btn lite sm" data-action="weekPrev">‹ Prev</button><button class="btn lite sm" data-action="weekThis">This week</button><button class="btn lite sm" data-action="weekNext">Next ›</button></div>';
+  h += '<div class="toolbar-row"><select class="dateinput" id="freqFilter">'+freqOptions()+'</select><button class="btn brass" data-action="addTask">+ Add task</button><button class="btn danger" data-action="clearWeekTasks">Clear week tasks</button></div>';
+>>>>>>> 46fefeb14c233b754a36e07c2cfe83ae7b1009fd
   h += '</div><div class="weekgrid">';
   for(let i=0;i<7;i++){
     const d = addDays(mon,i); const ds = ymd(d);
@@ -952,8 +983,8 @@ function viewWeek(){
 
 function viewSops(){
   const yachts = state.yachts;
-  let h = '<div class="toolbar"><h2>SOP Library</h2><div class="spacer"></div>';
-  h += '<select class="dateinput" id="sopYacht"><option value="all">All yachts &amp; shared</option>';
+  let h = '<div class="toolbar"><h2>SOP Library</h2>';
+  h += '<div class="toolbar-row"><select class="dateinput" id="sopYacht"><option value="all">All yachts &amp; shared</option>';
   for(const y of yachts) h += '<option value="'+y.id+'"'+(ui.sopYacht===y.id?" selected":"")+'>'+esc(y.name)+'</option>';
   h += '</select><button class="btn brass" data-action="newSop">+ New SOP</button></div>';
 
@@ -1067,7 +1098,8 @@ function viewOverview(){
     return {y,tTotal:tToday.length,tDone:dT,wTotal:tWeek.length,wDone:dW};
   });
 
-  let h = '<div class="toolbar"><h2>Overview</h2><div class="spacer"></div><span class="tag">All 3 yachts · this week</span></div>';
+  let h = '<div class="toolbar"><h2>Overview</h2>';
+  h += '<div class="toolbar-row"><span class="tag">All 3 yachts · this week</span></div>';
 
   const pct = (a,b)=> b?Math.round(a/b*100):0;
   h += '<div class="stats">';
@@ -1159,9 +1191,8 @@ function viewWatch(){
   const d = parseYmd(ui.date);
   const date = ymd(d);
   const todayStr = ymd(new Date());
-  let h = '<div class="toolbar"><h2>Interior Watch</h2><div class="spacer"></div>';
-  h += '<input class="dateinput" type="date" id="watchDate" value="'+date+'">';
-  h += '<button class="btn lite" data-action="watchToday">Today</button>';
+  let h = '<div class="toolbar"><h2>Interior Watch</h2>';
+  h += '<div class="toolbar-row"><input class="dateinput" type="date" id="watchDate" value="'+date+'"><button class="btn lite" data-action="watchToday">Today</button></div>';
   h += '</div>';
 
   h += '<div class="card" style="margin-bottom:18px;padding:14px 16px">';
@@ -1234,9 +1265,8 @@ function viewWatch(){
   const showResolved = ui.showResolvedFindings;
   let fs = state.findings.slice().sort((a,b)=> (a.resolved?1:0)-(b.resolved?1:0) || (b.at||0)-(a.at||0));
   if(!showResolved) fs = fs.filter(f=>!f.resolved);
-  h += '<div class="toolbar" style="margin-bottom:10px"><div class="sectitle" style="margin:0">Findings'+(openFindings().length?' · '+openFindings().length+' open':'')+'</div><div class="spacer"></div>';
-  h += '<button class="btn lite sm" data-action="toggleResolved">'+(showResolved?'Hide resolved':'Show resolved')+'</button>';
-  h += '<button class="btn brass sm" data-action="newFinding">+ Log finding</button></div>';
+  h += '<div class="toolbar" style="margin-bottom:10px"><div class="sectitle" style="margin:0">Findings'+(openFindings().length?' · '+openFindings().length+' open':'')+'</div>';
+  h += '<div class="toolbar-row"><button class="btn lite sm" data-action="toggleResolved">'+(showResolved?'Hide resolved':'Show resolved')+'</button><button class="btn brass sm" data-action="newFinding">+ Log finding</button></div>';
   if(!fs.length){ h += '<div class="empty">No findings logged.</div>'; }
   else {
     h += '<div class="list">';
@@ -1363,8 +1393,8 @@ function areaOptions(yachtId,sel){
 function viewAreas(){
   if(ui.areaId){ const a = state.areas.find(x=>x.id===ui.areaId); if(a) return viewAreaDetail(a); ui.areaId = null; }
   const yachts = ui.yacht==="all" ? state.yachts : state.yachts.filter(y=>y.id===ui.yacht);
-  let h = '<div class="toolbar"><h2>Areas &amp; Instructions</h2><div class="spacer"></div>';
-  h += '<span class="tag">'+(ui.yacht==="all"?"All yachts":esc((yachtById(ui.yacht)||{}).name||""))+'</span></div>';
+  let h = '<div class="toolbar"><h2>Areas &amp; Instructions</h2>';
+  h += '<div class="toolbar-row"><span class="tag">'+(ui.yacht==="all"?"All yachts":esc((yachtById(ui.yacht)||{}).name||""))+'</span></div>';
   h += '<p style="font-size:13px;color:var(--muted);margin:-4px 0 18px">Tap an area for setup photos, its SOPs and specific instructions. Use the yacht chips above to focus one boat.</p>';
   for(const y of yachts){
     const areas = state.areas.filter(a=>a.yachtId===y.id);
@@ -1392,19 +1422,17 @@ function viewAreaDetail(a){
   const y = yachtById(a.yachtId);
   const sops = state.sops.filter(s=>s.areaId===a.id);
   const photos = a.photos || [];
-  let h = '<div class="toolbar"><button class="btn lite sm" data-action="closeArea">‹ Areas</button><h2 style="margin-left:6px">'+esc(a.name)+'</h2>';
-  h += '<div class="spacer"></div><button class="btn lite sm" data-action="editArea" data-id="'+a.id+'">Edit area</button>';
-  h += '<button class="btn lite sm" data-action="delArea" data-id="'+a.id+'" style="color:var(--red)">Delete</button></div>';
-  h += '<div class="card" style="padding:14px 16px;margin-bottom:16px">';
+  let h = '<div class="toolbar"><h2>'+esc(a.name)+'</h2>';
+  h += '<div class="toolbar-row"><button class="btn lite sm" data-action="closeArea">‹ Areas</button><button class="btn lite sm" data-action="editArea" data-id="'+a.id+'">Edit area</button><button class="btn lite sm" data-action="delArea" data-id="'+a.id+'" style="color:var(--red)">Delete</button></div>';
+  h += '</div><div class="card" style="padding:14px 16px;margin-bottom:16px">';
   h += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag y">'+esc(y?y.name:"")+'</span><span class="tag">'+esc(a.group)+'</span></div>';
   if(a.spec) h += '<div style="font-size:13px;color:var(--ink2);margin-top:8px">'+esc(a.spec)+'</div>';
   h += '<div class="sectitle" style="margin:12px 0 6px">Note / specific instructions</div>';
   h += '<textarea id="areaNote" data-area="'+a.id+'" placeholder="Specific cleaning products, quirks, what good looks like..." style="width:100%;min-height:70px;border:1px solid var(--line2);border-radius:9px;padding:9px 11px">'+esc(a.note||"")+'</textarea>';
   h += '</div>';
 
-  h += '<div class="toolbar" style="margin-bottom:10px"><div class="sectitle" style="margin:0">Setup photos</div><div class="spacer"></div>';
-  h += '<input type="file" id="areaPhotoInput" data-area="'+a.id+'" accept="image/*" class="hidden">';
-  h += '<button class="btn brass sm" data-action="pickPhoto" data-area="'+a.id+'">+ Add photo</button></div>';
+  h += '<div class="toolbar" style="margin-bottom:10px"><div class="sectitle" style="margin:0">Setup photos</div>';
+  h += '<div class="toolbar-row"><input type="file" id="areaPhotoInput" data-area="'+a.id+'" accept="image/*" class="hidden"><button class="btn brass sm" data-action="pickPhoto" data-area="'+a.id+'">+ Add photo</button></div>';
   if(!photos.length){
     h += '<div class="empty" style="margin-bottom:16px">No photos yet — add pictures of how this area should be set up.</div>';
   } else {
@@ -1415,8 +1443,8 @@ function viewAreaDetail(a){
     h += '</div>';
   }
 
-  h += '<div class="toolbar" style="margin-bottom:10px"><div class="sectitle" style="margin:0">SOPs &amp; instructions</div><div class="spacer"></div>';
-  h += '<button class="btn brass sm" data-action="newSopForArea" data-area="'+a.id+'">+ Add SOP</button></div>';
+  h += '<div class="toolbar" style="margin-bottom:10px"><div class="sectitle" style="margin:0">SOPs &amp; instructions</div>';
+  h += '<div class="toolbar-row"><button class="btn brass sm" data-action="newSopForArea" data-area="'+a.id+'">+ Add SOP</button></div>';
   if(!sops.length){
     h += '<div class="empty">No SOPs for this area yet.</div>';
   } else {
@@ -1617,9 +1645,8 @@ function viewWork(){
   if(!ui.showSignedOff) wos = wos.filter(w=>w.status!=="signed-off");
   wos = wos.slice().sort((a,b)=> WO_STATUS.indexOf(a.status)-WO_STATUS.indexOf(b.status) || String(a.dueDate||"").localeCompare(String(b.dueDate||"")));
   const pend = pendingApprovals();
-  let h = '<div class="toolbar"><h2>Work orders</h2><div class="spacer"></div>';
-  h += '<button class="btn lite sm" data-action="toggleSignedOff">'+(ui.showSignedOff?'Hide signed off':'Show signed off')+'</button>';
-  h += '<button class="btn brass" data-action="newWork">+ New work order</button></div>';
+  let h = '<div class="toolbar"><h2>Work orders</h2>';
+  h += '<div class="toolbar-row"><button class="btn lite sm" data-action="toggleSignedOff">'+(ui.showSignedOff?'Hide signed off':'Show signed off')+'</button><button class="btn brass" data-action="newWork">+ New work order</button></div>';
   h += '<input type="file" id="woPhotoInput" accept="image/*" class="hidden">';
 
   h += '<div class="sectitle">Awaiting approval'+(pend.length?' · '+pend.length:'')+'</div>';
@@ -1693,7 +1720,7 @@ function renderChat(){
   const sub = document.getElementById("chatSub");
   if(sub){
     const prov = aiSettings().provider || "mock";
-    sub.textContent = prov==="gemini" ? (aiKey() ? ("Gemini · "+(aiSettings().model||"gemini-3.8-flash")) : "Gemini selected — add your API key in Settings") : "Built-in offline. Ask, add tasks, log findings.";
+    sub.textContent = prov==="gemini" ? (aiKey() ? ("Gemini · "+(aiSettings().model||"gemini-3.5-flash-lite")) : "Gemini selected — add your API key in Settings") : "Built-in offline. Ask, add tasks, log findings.";
   }
   const msgs = state.assistant.messages || [];
   let h = "";
@@ -1901,7 +1928,7 @@ async function geminiAssistant(text, atts){
   const s = aiSettings();
   const key = aiKey();
   if(!key) return {reply:"Add your Gemini API key in Crew & Settings > AI assistant to use the hosted model. The built-in assistant still works without it."};
-  const model = s.model || "gemini-3.8-flash";
+  const model = s.model || "gemini-3.5-flash-lite";
   const url = "https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key);
   const parts = [];
   if(text) parts.push({text:text});
@@ -1920,10 +1947,24 @@ async function geminiAssistant(text, atts){
   };
   const ctrl = new AbortController();
   const timer = setTimeout(function(){ try{ctrl.abort();}catch(e){} }, 45000);
-  let res;
-  try{ res = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:ctrl.signal}); }
-  catch(e){ clearTimeout(timer); return {reply:"Could not reach Gemini ("+(e && e.message ? e.message : "network error")+"). Check the connection and that the key is allowed for browser use."}; }
+  let res = null, lastErr = null;
+  for(let attempt=0; attempt<3; attempt++){
+    try{ res = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:ctrl.signal}); }
+    catch(e){ clearTimeout(timer); return {reply:"Could not reach Gemini ("+(e && e.message ? e.message : "network error")+"). Check the connection and that the key is allowed for browser use."}; }
+    if(res.ok) break;
+    if((res.status===503 || res.status===429) && attempt<2){
+      let wait = 1200*(attempt+1);
+      try{ const er = await res.json(); if(er.error && er.error.message) lastErr = er.error.message; }catch(e){}
+      await new Promise(function(r){ setTimeout(r, wait); });
+      res = null;
+      continue;
+    }
+    break;
+  }
   clearTimeout(timer);
+  if(!res){
+    return {reply:"Gemini is busy right now"+(lastErr?(" ("+lastErr+")"):"")+". Please try again in a moment, or switch the model to gemini-3.5-flash-lite in Crew & Settings."};
+  }
   if(!res.ok){
     let msg = res.statusText;
     try{ const er = await res.json(); msg = (er.error && (er.error.message||er.error.status)) || msg; }catch(e){}
@@ -2102,8 +2143,8 @@ function viewSettings(){
   h += '</select></div>';
   h += '<div class="lrow"><div class="grow"><div class="nm">Gemini API key</div><div class="rl">Stored on this device only, not in backups</div></div>';
   h += '<input type="password" id="aiKeyInput" value="'+esc(aiKey())+'" placeholder="AIza..." style="max-width:160px;border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:12px"></div>';
-  h += '<div class="lrow"><div class="grow"><div class="nm">Gemini model</div><div class="rl">Default: gemini-3.8-flash</div></div>';
-  h += '<input id="aiModelInput" value="'+esc(ai.model||"gemini-3.8-flash")+'" placeholder="gemini-3.8-flash" style="max-width:180px;border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:12px"></div>';
+  h += '<div class="lrow"><div class="grow"><div class="nm">Gemini model</div><div class="rl">Default: gemini-3.5-flash-lite</div></div>';
+  h += '<input id="aiModelInput" value="'+esc(ai.model||"gemini-3.5-flash-lite")+'" placeholder="gemini-3.5-flash-lite" style="max-width:180px;border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:12px"></div>';
   h += '</div>';
 
   h += '<div class="sectitle">App</div><div class="list" style="margin-bottom:20px">';
@@ -2234,7 +2275,10 @@ function updateAnchor(){
   document.getElementById("anchorRow").style.display = (v==="weekly"||v==="biweekly"||v==="monthly")?"":"none";
 }
 
-function closeModal(){document.getElementById("modal").classList.add("hidden");document.getElementById("sheet").innerHTML="";}
+function closeModal(){
+  document.getElementById("modal").classList.add("hidden");
+  document.getElementById("sheet").innerHTML="";
+}
 
 function saveSop(id){
   const title = document.getElementById("f_title").value.trim();
@@ -2369,7 +2413,11 @@ document.addEventListener("click",e=>{
     const weekDates = [];
     for(let i=0;i<7;i++) weekDates.push(ymd(addDays(mon,i)));
     const count = state.tasks.filter(t=>weekDates.includes(t.date)).length;
+<<<<<<< HEAD
     if(count===0){ alert("No tasks this week"); return; }
+=======
+    if(count===0){ toast("No tasks this week"); return; }
+>>>>>>> 46fefeb14c233b754a36e07c2cfe83ae7b1009fd
     openConfirmModal({title:"Clear week tasks", message:"Remove all "+count+" tasks for this week ("+rangeLabel(mon)+")? This cannot be undone.", action:"doClearWeekTasks", danger:true, confirmLabel:"Remove all"});
   }
   else if(a==="doClearWeekTasks"){
@@ -2378,7 +2426,11 @@ document.addEventListener("click",e=>{
     const weekDates = [];
     for(let i=0;i<7;i++) weekDates.push(ymd(addDays(mon,i)));
     state.tasks = state.tasks.filter(t=>!weekDates.includes(t.date));
+<<<<<<< HEAD
     closeModal(); render(); alert("Week tasks cleared");
+=======
+    closeModal(); render(); toast("Week tasks cleared");
+>>>>>>> 46fefeb14c233b754a36e07c2cfe83ae7b1009fd
   }
   else if(a==="print"){ window.print(); }
   else if(a==="installApp"){ installPrompt(); }
@@ -2554,10 +2606,7 @@ function importData(){
 }
 
 state = load() || seed();
-if(!state.meta) state.meta = {lastExport:null};
-if(!state.watchRoster) state.watchRoster = {};
-if(!state.walks) state.walks = {};
-if(!state.findings) state.findings = [];
+normalizeLoadedState();
 ensureAreasState();
 normalizeSopsAndTasks();
 ensureWeek(parseYmd(ui.date));
