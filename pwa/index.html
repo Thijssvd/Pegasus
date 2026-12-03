@@ -122,6 +122,8 @@
   .wcard.todo{border-left-color:#b9c3cc}
   .wt{font-weight:600;color:var(--ink);line-height:1.25}
   .wm{font-size:10.5px;color:var(--muted);margin-top:2px;display:flex;justify-content:space-between;gap:6px}
+  .wacts{display:flex;gap:4px;margin-top:5px}
+  .wacts .mini{padding:2px 6px;font-size:10.5px}
   .wmore{font-size:11px;color:var(--muted);text-align:center;padding:4px}
 
   .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px}
@@ -323,6 +325,7 @@
     <button class="tab" data-action="tab" data-tab="areas">Areas</button>
     <button class="tab" data-action="tab" data-tab="sops">SOPs</button>
     <button class="tab" data-action="tab" data-tab="overview">Overview</button>
+    <button class="tab" data-action="openAssistant" data-tab="assistant">Assistant</button>
     <button class="tab" data-action="tab" data-tab="settings">Crew &amp; Settings</button>
   </div>
 </nav>
@@ -345,7 +348,7 @@
   </div>
 </div>
 
-<button class="fab" data-action="toggleChat">Ask AI</button>
+<button class="fab" data-action="toggleChat" title="Open the AI assistant">Ask AI assistant</button>
 <div class="chatpanel hidden" id="chatPanel">
   <div class="chat-hd"><div><b>Ops assistant</b><div class="chat-sub" id="chatSub">Built-in offline. Ask, add tasks, log findings.</div></div><button data-action="toggleChat" title="Close">×</button></div>
   <div class="chat-messages" id="chatMessages"></div>
@@ -582,6 +585,7 @@ function seed(){
     crew, sops, tasks:[], meta:{lastExport:null},
     watchRoster:{}, walks:{}, findings:[], areas:buildAreas(),
     workOrders:[], readiness:{}, readinessTemplate:defaultReadinessItems(),
+    watchDuties:[], watchDutyDone:{}, deletedTaskIds:{},
     assistant:{messages:[], settings:{provider:"mock", model:"", key:""}}
   };
 }
@@ -621,6 +625,9 @@ function normalizeLoadedState(){
   if(!state.watchRoster) state.watchRoster = {};
   if(!state.walks) state.walks = {};
   if(!state.findings) state.findings = [];
+  if(!Array.isArray(state.watchDuties)) state.watchDuties = [];
+  if(!state.watchDutyDone) state.watchDutyDone = {};
+  if(!state.deletedTaskIds) state.deletedTaskIds = {};
   ensureAreasState();
   normalizeSopsAndTasks();
   if(state.assistant && Array.isArray(state.assistant.messages) && state.assistant.messages.length>100) state.assistant.messages = state.assistant.messages.slice(-100);
@@ -750,6 +757,7 @@ function ensureDay(d){
       const areaId = area ? area.id : null;
       const id = "t_"+sop.id+"_"+yid+"_"+ds+(areaId?("_"+areaId):"");
       if(state.tasks.some(t=>t.id===id)) return;
+      if(state.deletedTaskIds && state.deletedTaskIds[id]) return;
       const title = area ? (sop.title+" — "+area.name) : sop.title;
       const dueAt = sop.time ? (ds+"T"+sop.time) : null;
       state.tasks.push({id,sopId:sop.id,yachtId:yid,date:ds,areaId:areaId,title:title,category:sop.category,dur:sop.dur,assignee:null,status:"todo",note:"",completedAt:null,dueAt:dueAt,requiresApproval:!!sop.requiresApproval,approvalStatus:"none",startedAt:null,actualMins:null,source:"sop"});
@@ -817,7 +825,9 @@ function taskCard(t){
   if(t.note) h += '<div class="tnote">'+esc(t.note)+'</div>';
   h += '</div>';
   h += '<div class="tctl"><select data-action="assign" data-id="'+t.id+'" title="Assign to">'+crewOptions(t.assignee)+'</select>';
-  h += '<button class="mini" data-action="note" data-id="'+t.id+'" title="Add note">Note</button></div>';
+  h += '<button class="mini" data-action="note" data-id="'+t.id+'" title="Add note">Note</button>';
+  h += '<button class="mini" data-action="editTask" data-id="'+t.id+'" title="Edit task">Edit</button>';
+  h += '<button class="mini" data-action="delTask" data-id="'+t.id+'" title="Remove task" style="color:#b5483d">Remove</button></div>';
   h += '</article>';
   return h;
 }
@@ -885,6 +895,7 @@ function viewWeek(){
         h += '<div class="wcard '+t.status+'" data-action="cycle" data-id="'+t.id+'" title="Tap to update">';
         h += '<div class="wt">'+esc(t.title)+'</div>';
         h += '<div class="wm"><span>'+esc(y?y.name:"")+'</span><span>'+esc(t.assignee?(crewById(t.assignee)||{}).name||"":"Unassigned")+'</span></div>';
+        h += '<div class="wacts"><button class="mini" data-action="editTask" data-id="'+t.id+'">Edit</button><button class="mini" data-action="delTask" data-id="'+t.id+'" style="color:#b5483d">Remove</button></div>';
         h += '</div>';
       }
       if(ts.length>6) h += '<div class="wmore">+'+(ts.length-6)+' more</div>';
@@ -1076,7 +1087,19 @@ function viewOverview(){
 
 const ROUNDS = [["AM","Morning round"],["PM","Afternoon round"]];
 function roundKey(date,round,yachtId){ return date+"|"+round+"|"+yachtId; }
-function getWatch(date){ return state.watchRoster[date] || ""; }
+function getWatch(date,round){
+  const v = state.watchRoster[date];
+  if(!v) return "";
+  if(typeof v === "string") return v;
+  if(round) return v[round] || "";
+  return v.AM || v.PM || "";
+}
+function setWatch(date,round,val){
+  let v = state.watchRoster[date];
+  if(typeof v === "string" || !v){ v = {AM:"",PM:""}; if(typeof state.watchRoster[date]==="string") v.AM = v.PM = state.watchRoster[date]; }
+  v[round] = val;
+  state.watchRoster[date] = v;
+}
 function watchName(id){ const c = crewById(id); return c ? c.name : "Unassigned"; }
 function openFindings(){ return state.findings.filter(f=>!f.resolved); }
 function roundCount(date,round){ let n=0; for(const y of state.yachts){ if(state.walks[roundKey(date,round,y.id)]) n++; } return n; }
@@ -1099,15 +1122,25 @@ function viewWatch(){
 
   h += '<div class="card" style="margin-bottom:18px;padding:14px 16px">';
   h += '<div class="sectitle" style="margin:0 0 8px">On watch — '+esc(fmtDate(d))+'</div>';
-  h += '<div class="watchsel"><select data-action="setWatch" data-date="'+date+'">'+watchOptions(getWatch(date))+'</select>';
-  h += '<span class="roundhint">One person covers all 3 yachts. These rounds are their daily responsibility.</span></div>';
+  h += '<div class="watchsel" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">';
+  for(const pair of ROUNDS){
+    const round = pair[0], label = pair[1];
+    h += '<div style="display:flex;align-items:center;gap:6px"><span class="roundhint" style="margin:0">'+esc(label)+'</span>';
+    h += '<select data-action="setWatch" data-date="'+date+'" data-round="'+round+'">'+watchOptions(getWatch(date,round))+'</select></div>';
+  }
+  h += '</div>';
+  h += '<div class="roundhint" style="margin-top:8px">Morning and afternoon rounds can be assigned to different people. Each person covers all 3 yachts for their round.</div>';
   h += '</div>';
 
   h += '<div class="sectitle">This week\'s roster</div><div class="list" style="margin-bottom:20px">';
   for(const wd of weekDatesOf(d)){
     const dd = parseYmd(wd);
     h += '<div class="lrow"><div class="grow"><div class="nm">'+DAYS[isoWeekday(dd)-1]+' '+dd.getDate()+' '+dd.toLocaleString("en-GB",{month:"short"})+(wd===todayStr?' <span class="badge ok">today</span>':'')+'</div></div>';
-    h += '<select data-action="setWatch" data-date="'+wd+'" style="border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:12px;background:#fff">'+watchOptions(getWatch(wd))+'</select></div>';
+    h += '<div style="display:flex;gap:6px;flex-wrap:wrap">';
+    for(const pair of ROUNDS){
+      h += '<select data-action="setWatch" data-date="'+wd+'" data-round="'+pair[0]+'" title="'+esc(pair[1])+'" style="border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:12px;background:#fff">'+watchOptions(getWatch(wd,pair[0]))+'</select>';
+    }
+    h += '</div></div>';
   }
   h += '</div>';
 
@@ -1131,6 +1164,28 @@ function viewWatch(){
     }
     h += '</div>';
   }
+
+  const duties = state.watchDuties || [];
+  const dutyDone = state.watchDutyDone || {};
+  h += '<div class="card" style="margin-bottom:16px">';
+  h += '<div class="roundhead"><div><div class="rt">Additional watch duties</div><div class="rh">Extra tasks for the person on watch. Tick AM and/or PM per day.</div></div>';
+  h += '<button class="mini" data-action="addDuty">+ Add duty</button></div>';
+  if(!duties.length){
+    h += '<div class="empty" style="padding:10px 0">No extra duties yet. Add things like "check the linen store" or "water the plants".</div>';
+  } else {
+    for(const du of duties){
+      h += '<div class="lrow">';
+      h += '<div class="grow"><div class="nm">'+esc(du.label)+'</div></div>';
+      for(const pair of ROUNDS){
+        const k = date+"|"+pair[0]+"|"+du.id;
+        const on = !!dutyDone[k];
+        h += '<button class="mini" data-action="toggleDuty" data-duty="'+du.id+'" data-round="'+pair[0]+'" data-date="'+date+'"'+(on?' style="color:var(--green)"':'')+'>'+pair[0]+(on?" ✓":"")+'</button>';
+      }
+      h += '<button class="mini" data-action="delDuty" data-duty="'+du.id+'" style="color:#b5483d">Remove</button>';
+      h += '</div>';
+    }
+  }
+  h += '</div>';
 
   const showResolved = ui.showResolvedFindings;
   let fs = state.findings.slice().sort((a,b)=> (a.resolved?1:0)-(b.resolved?1:0) || (b.at||0)-(a.at||0));
@@ -1187,7 +1242,7 @@ function saveFinding(date,round){
     type: document.getElementById("g_type").value,
     severity: document.getElementById("g_sev").value,
     area: document.getElementById("g_area").value.trim(),
-    note: note, by: getWatch(date)||null, at: Date.now(), resolved:false, resolvedAt:null
+    note: note, by: getWatch(date,round)||null, at: Date.now(), resolved:false, resolvedAt:null
   });
   closeModal(); render();
 }
@@ -1195,7 +1250,7 @@ function toggleWalk(round,yachtId){
   const date = ui.date;
   const key = roundKey(date,round,yachtId);
   if(state.walks[key]) delete state.walks[key];
-  else state.walks[key] = { crewId: getWatch(date)||null, at: Date.now() };
+  else state.walks[key] = { crewId: getWatch(date,round)||null, at: Date.now() };
   render();
 }
 
@@ -2197,6 +2252,34 @@ function doAddTask(){
   closeModal(); render();
 }
 
+function openTaskModal(id){
+  const t = findTask(id); if(!t) return;
+  let b = '<div class="sheet-hd"><h3>Edit task</h3><button data-action="closeModal">×</button></div><div class="sheet-bd">';
+  b += '<div class="field"><label>Task</label><input id="et_title" value="'+esc(t.title||"")+'"></div>';
+  b += '<div class="fieldrow">';
+  b += '<div class="field"><label>Yacht</label><select id="et_yacht">';
+  for(const y of state.yachts) b += '<option value="'+y.id+'"'+(t.yachtId===y.id?" selected":"")+'>'+esc(y.name)+'</option>';
+  b += '</select></div>';
+  b += '<div class="field"><label>Date</label><input type="date" id="et_date" value="'+esc(t.date||"")+'"></div>';
+  b += '</div>';
+  b += '<div class="field"><label>Assign to</label><select id="et_assign">'+crewOptions(t.assignee)+'</select></div>';
+  b += '<div class="field"><label>Note</label><textarea id="et_note" placeholder="Optional note">'+esc(t.note||"")+'</textarea></div>';
+  b += '</div><div class="sheet-ft"><button class="btn lite" data-action="closeModal">Cancel</button>';
+  b += '<button class="btn brass" data-action="doEditTask" data-id="'+t.id+'">Save</button></div>';
+  showSheet(b, "#et_title");
+}
+function doEditTask(id){
+  const t = findTask(id); if(!t) return;
+  const title = document.getElementById("et_title").value.trim();
+  if(!title) return;
+  t.title = title;
+  t.yachtId = document.getElementById("et_yacht").value;
+  t.date = document.getElementById("et_date").value || t.date;
+  t.assignee = document.getElementById("et_assign").value || null;
+  t.note = document.getElementById("et_note").value.trim();
+  closeModal(); render();
+}
+
 document.addEventListener("click",e=>{
   const el = e.target.closest("[data-action]");
   if(!el) return;
@@ -2219,6 +2302,17 @@ document.addEventListener("click",e=>{
   }
   else if(a==="note"){ const t = findTask(el.dataset.id); if(t) openInputModal({title:"Task note", label:t.title, value:t.note||"", multiline:true, placeholder:"Add a note...", action:"doNote", data:{id:t.id}}); }
   else if(a==="doNote"){ const t = findTask(el.dataset.id); if(t){ t.note = document.getElementById("im_value").value.trim(); } closeModal(); render(); }
+  else if(a==="editTask"){ openTaskModal(el.dataset.id); }
+  else if(a==="doEditTask"){ doEditTask(el.dataset.id); }
+  else if(a==="delTask"){ const t = findTask(el.dataset.id); if(t) openConfirmModal({title:"Remove task", message:'Remove "'+t.title+'"? This cannot be undone.', action:"doDelTask", data:{id:t.id}, danger:true, confirmLabel:"Remove"}); }
+  else if(a==="doDelTask"){
+    const t = findTask(el.dataset.id);
+    if(t){
+      if(t.sopId && t.id.indexOf("t_"+t.sopId+"_")===0){ state.deletedTaskIds = state.deletedTaskIds || {}; state.deletedTaskIds[t.id] = true; }
+      state.tasks = state.tasks.filter(x=>x.id!==t.id);
+    }
+    closeModal(); render();
+  }
   else if(a==="addTask"){ addManualTask(); }
   else if(a==="doAddTask"){ doAddTask(); }
   else if(a==="todayJump"){ ui.date = ymd(new Date()); if(ui.tab==="week"){} render(); }
@@ -2229,6 +2323,10 @@ document.addEventListener("click",e=>{
   else if(a==="installApp"){ installPrompt(); }
   else if(a==="watchToday"){ ui.date = ymd(new Date()); render(); }
   else if(a==="markWalk"){ toggleWalk(el.dataset.round, el.dataset.yacht); }
+  else if(a==="addDuty"){ openInputModal({title:"Add watch duty", label:"Duty", placeholder:"e.g. Check the linen store", action:"doAddDuty", saveLabel:"Add duty"}); }
+  else if(a==="doAddDuty"){ const v = document.getElementById("im_value").value.trim(); if(v){ state.watchDuties = state.watchDuties || []; state.watchDuties.push({id:uid("d"), label:v}); } closeModal(); render(); }
+  else if(a==="toggleDuty"){ const k = el.dataset.date+"|"+el.dataset.round+"|"+el.dataset.duty; state.watchDutyDone = state.watchDutyDone || {}; if(state.watchDutyDone[k]) delete state.watchDutyDone[k]; else state.watchDutyDone[k] = Date.now(); render(); }
+  else if(a==="delDuty"){ const id = el.dataset.duty; state.watchDuties = (state.watchDuties||[]).filter(x=>x.id!==id); state.watchDutyDone = state.watchDutyDone || {}; for(const k in state.watchDutyDone){ if(k.split("|")[2]===id) delete state.watchDutyDone[k]; } render(); }
   else if(a==="newFinding"){ openFindingModal(el.dataset.yacht||null, el.dataset.round||null); }
   else if(a==="saveFinding"){ saveFinding(el.dataset.date||ui.date, el.dataset.round||null); }
   else if(a==="resolveFinding"){ const f=state.findings.find(x=>x.id===el.dataset.id); if(f){ f.resolved=true; f.resolvedAt=Date.now(); } render(); }
@@ -2270,6 +2368,7 @@ document.addEventListener("click",e=>{
     else if(kind==="view"){ ui.tab = id; render(); }
   }
   else if(a==="toggleChat"){ toggleChat(); }
+  else if(a==="openAssistant"){ if(document.getElementById("chatPanel").classList.contains("hidden")) toggleChat(); }
   else if(a==="authOpen"){ showAuthGate(); }
   else if(a==="authSignIn"){ doAuthSignIn(); }
   else if(a==="authSignUp"){ doAuthSignUp(); }
@@ -2324,7 +2423,7 @@ document.addEventListener("change",e=>{
   if(el){
     const a = el.dataset.action;
     if(a==="assign"){ const t=findTask(el.dataset.id); if(t){ t.assignee = el.value||null; render(); } return; }
-    if(a==="setWatch"){ const dt = el.dataset.date; if(el.value) state.watchRoster[dt] = el.value; else delete state.watchRoster[dt]; render(); return; }
+    if(a==="setWatch"){ const dt = el.dataset.date; const rd = el.dataset.round || "AM"; setWatch(dt, rd, el.value||""); render(); return; }
     if(a==="setStatus"){ const y = yachtById(el.dataset.id); if(y){ y.status = el.value; if(el.value==="in-guests") startReadiness(y.id); reconcileYacht(y.id); } render(); return; }
     if(a==="setNextArrival"){ const y = yachtById(el.dataset.id); if(y){ y.nextArrival = el.value || ""; } render(); return; }
     if(a==="setAiProvider"){ aiSettings().provider = el.value; render(); return; }
