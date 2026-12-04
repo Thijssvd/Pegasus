@@ -3,7 +3,7 @@ import { addDays, esc, mondayOf, ymd } from "../lib/util.js";
 import { digestCard, readinessCard } from "../readiness.js";
 import { state, ui, yachtById } from "../store.js";
 import { ensureWeek } from "../tasks.js";
-import { getWatch, severityBadge, watchName } from "./watch.js";
+import { severityBadge } from "./watch.js";
 
 export function viewOverview(){
   const d = new Date(); const ds = ymd(d);
@@ -12,8 +12,8 @@ export function viewOverview(){
 
   let totalToday=0, doneToday=0, totalWeek=0, doneWeek=0, unassignedWeek=0;
   const yachtStats = state.yachts.map(y=>{
-    const tToday = state.tasks.filter(t=>t.yachtId===y.id && t.date===ds);
-    const tWeek = state.tasks.filter(t=>t.yachtId===y.id && weekDates.includes(t.date));
+    const tToday = state.tasks.filter(t=>t.yachtId===y.id && t.date===ds && t.status!=="skipped");
+    const tWeek = state.tasks.filter(t=>t.yachtId===y.id && weekDates.includes(t.date) && t.status!=="skipped");
     const dT = tToday.filter(t=>t.status==="done").length;
     const dW = tWeek.filter(t=>t.status==="done").length;
     totalToday+=tToday.length; doneToday+=dT; totalWeek+=tWeek.length; doneWeek+=dW;
@@ -31,7 +31,8 @@ export function viewOverview(){
   const openFindCount = state.findings.filter(f=>!f.resolved).length;
   h += '<div class="stat"><div class="k">Unassigned</div><div class="v">'+unassignedWeek+'</div><div class="s">tasks this week need an owner</div></div>';
   h += '<div class="stat"><div class="k">Open findings</div><div class="v">'+openFindCount+'</div><div class="s">leaks &amp; issues to resolve</div></div>';
-  h += '<div class="stat"><div class="k">On watch today</div><div class="v" style="font-size:24px">'+esc(watchName(getWatch(ds)))+'</div><div class="s">daily walkthroughs</div></div>';
+  const flaggedCount = state.tasks.filter(t=>t.status==="flagged" && (ui.yacht==="all"||t.yachtId===ui.yacht)).length;
+  h += '<div class="stat"><div class="k">Flagged</div><div class="v">'+flaggedCount+'</div><div class="s">tasks crew couldn&rsquo;t finish</div></div>';
   const apprCount = state.tasks.filter(t=>t.requiresApproval && t.approvalStatus==="pending").length;
   const openWO = state.workOrders.filter(w=>w.status!=="signed-off").length;
   h += '<div class="stat"><div class="k">Awaiting approval</div><div class="v">'+apprCount+'</div><div class="s">tasks to sign off</div></div>';

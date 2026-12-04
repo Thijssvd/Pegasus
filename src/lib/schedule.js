@@ -1,5 +1,5 @@
 import { DAYS } from "../constants.js";
-import { biPhase, isoWeekday, weekIndex } from "./util.js";
+import { biPhase, isoWeekday, parseYmd, weekIndex } from "./util.js";
 import { ui } from "../store.js";
 
 export function freqLabel(s){
@@ -13,8 +13,20 @@ export function freqLabel(s){
 
 export function areaKind(name){ return /cabin|suite|master/i.test(name||"") ? "Cabin" : "Other"; }
 
+export function isCabinArea(a){ return a && (typeof a.isCabin==="boolean" ? a.isCabin : areaKind(a.name)==="Cabin"); }
+
+export const YACHT_STATUSES = [["in-guests","In-season · guests aboard"],["in-empty","In-season · guests off"],["off","Off-season"],["yard","Yard / refit"],["crossing","Crossing / delivery"]];
+
+// Database status names for a yacht (used by SOP "applies during").
+export function opStatus(y){
+  if(!y) return "in_season_guests";
+  return y.status==="off"?"off_season":y.status==="in-empty"?"in_season_no_guests":y.status==="yard"?"yard":y.status==="crossing"?"crossing":"in_season_guests";
+}
+
 export function statusLabel(st){
   if(st==="off") return "Off-season";
+  if(st==="yard") return "Yard / refit";
+  if(st==="crossing") return "Crossing / delivery";
   if(st==="in-empty") return "In-season · guests off";
   return "In-season · guests aboard";
 }
@@ -27,9 +39,11 @@ export function contextOf(y){
 }
 
 export function sopApplies(sop,y){
+  if(Array.isArray(sop.appliesIn)) return !y || sop.appliesIn.indexOf(opStatus(y))>=0;
   const w = sop.when || "always";
   if(w==="always") return true;
   if(!y) return true;
+  if(y.status==="yard"||y.status==="crossing") return false;
   if(w==="in") return y.status!=="off";
   return w===contextOf(y);
 }
@@ -49,7 +63,11 @@ export function isDue(sop,d){
   switch(sop.freq){
     case "daily": return true;
     case "weekly": return wd===sop.anchor;
-    case "biweekly": return wd===sop.anchor && (((weekIndex(d)%2)+2)%2)===biPhase(sop.id);
+    case "biweekly": {
+      if(wd!==sop.anchor) return false;
+      const phase = sop.startsOn ? (((weekIndex(parseYmd(sop.startsOn))%2)+2)%2) : biPhase(sop.id);
+      return (((weekIndex(d)%2)+2)%2)===phase;
+    }
     case "monthly": return d.getDate()===sop.anchor;
     case "days": return Array.isArray(sop.days) && sop.days.indexOf(wd)>=0;
     default: return false;

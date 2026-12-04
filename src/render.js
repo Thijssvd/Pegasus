@@ -1,4 +1,6 @@
+import { ensureRange, isCloud } from "./cloud.js";
 import { esc, parseYmd } from "./lib/util.js";
+import { applyPermissions } from "./perms.js";
 import { hydrateAreaPhotos } from "./photos.js";
 import { save, state, ui } from "./store.js";
 import { ensureWeek } from "./tasks.js";
@@ -12,6 +14,8 @@ import { viewWeek } from "./views/week.js";
 import { viewWork } from "./views/work.js";
 
 export function render(){
+  if(!state) return;
+  if(isCloud()) ensureRange(ui.date);
   ensureWeek(parseYmd(ui.date));
   document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===ui.tab));
 
@@ -37,6 +41,7 @@ export function render(){
   else if(ui.tab==="sops") v.innerHTML = viewSops();
   else if(ui.tab==="overview") v.innerHTML = viewOverview();
   else v.innerHTML = viewSettings();
+  applyPermissions(v);
   save();
   hydrateAreaPhotos();
 }

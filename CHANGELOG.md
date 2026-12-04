@@ -2,6 +2,32 @@
 
 All notable changes to Pegasus. Newest first.
 
+## 2026-12-04 — Step 5: shared data and live updates
+### Changed
+- **Everyone now works on the same data.** All screens read and save directly in the shared Supabase database instead of a private copy per login. Only the fields that actually changed are sent, so two people editing different things never overwrite each other.
+- **Live updates:** a change on one phone appears on the others within about a second (tested: 0.8 s).
+- **Screens follow your role:**
+  - **Crew:** add, start, finish and assign tasks, add notes, log findings. Setup, sign-off, delete and resolve buttons are hidden.
+  - **Viewer:** read-only.
+  - The database enforces the same rules.
+- **Photos** go to private cloud storage and are visible to the whole team. Previously they stayed on one device.
+- **Watch tab → Findings tab.** The morning/afternoon rounds are gone, as agreed; the "Daily walkthrough" routine replaces them. Findings now pick an area from a list and can be turned into a work order, which stays linked.
+- **Yacht status** now also has Yard / refit and Crossing / delivery. The next trip comes from the trip calendar.
+- **Sign-offs** for work orders and readiness are stamped with the signed-in manager's name, instead of a name someone types in.
+- **Add task** asks which yacht and date, and optionally who and what priority. It no longer silently uses the first yacht.
+- **Editing an SOP** only re-plans future tasks that nobody has touched. Before, it deleted all unfinished tasks.
+- **Removing a routine task** marks it "skipped" (kept in history) instead of deleting it.
+- **Error handling:** if a save is refused or the connection drops, you get a message and the screen reloads from the database, so it never shows something that wasn't saved.
+- The old one-JSON-per-user `app_state` table has been removed.
+
+### Added
+- Migration `0005`:
+  - "guests aboard" switch
+  - work-order contact field
+  - live updates
+  - a safe "create routine tasks" function that never makes duplicates, even when several phones run it at the same time
+  - shared guest-readiness template
+- `tests/e2e/live.e2e.cjs`: manager, crew and viewer signed in at once. It checks what each one sees, a task appearing live on the crew phone, completion appearing live for the manager, and a crew finding reaching the manager.
 ## 2026-12-04 — Step 4: logins and users
 ### Added
 - **Sign-in is now required.** Nothing in the app is visible until you sign in. Public "Create account" and "Continue offline" are gone.

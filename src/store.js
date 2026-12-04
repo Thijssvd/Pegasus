@@ -1,7 +1,7 @@
 import { KEY } from "./constants.js";
 import { ensureAreasState, normalizeSopsAndTasks } from "./data/seed.js";
 import { ymd } from "./lib/util.js";
-import { applyingRemote, schedulePush, sessionUser } from "./sync.js";
+import { isCloud, persist } from "./cloud.js";
 
 export let state = null;
 
@@ -15,7 +15,8 @@ export const Store = {
   subscribe(fn){ this._subs.push(fn); return ()=>{ this._subs = this._subs.filter(f=>f!==fn); }; }
 };
 
-export function save(){ Store.save(state); if(sessionUser() && !applyingRemote) schedulePush(); }
+// Cloud mode: send changes to the database. Local development mode: keep on this device.
+export function save(){ if(!state) return; if(isCloud()) persist(); else Store.save(state); }
 
 export function load(){ return Store.load(); }
 
@@ -35,7 +36,9 @@ export function normalizeLoadedState(){
 
 export function yachtById(id){return state.yachts.find(y=>y.id===id);}
 
-export function crewById(id){return state.crew.find(c=>c.id===id);}
+export function crewById(id){return state.crew.find(c=>c.id===id) || (state.people && state.people[id]) || null;}
+
+export function personName(id, fallback){ const c = id ? crewById(id) : null; return c ? c.name : (fallback===undefined ? "" : fallback); }
 
 export function yachtName(id){ const y = yachtById(id); return y ? y.name : "—"; }
 

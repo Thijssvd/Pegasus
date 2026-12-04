@@ -17,12 +17,12 @@ export function renderSearchResults(q){
   const add = (kind,id,title,sub,date)=>out.push({kind,id,title,sub,date});
   if(!q){
     add("view","today","Today","Go to Today");
-    add("view","watch","Watch","Rounds & findings");
+    add("view","watch","Findings","Defects and issues");
     add("view","week","Week","Weekly board");
     add("view","work","Work orders","Contractor jobs & sign-off");
     add("view","areas","Areas","Rooms, photos and SOPs");
     add("view","overview","Overview","Dashboard, readiness and digest");
-    add("view","settings","Crew & Settings","Crew, yachts, data");
+    add("view","settings","Crew & Settings","Your account, users, yachts");
   } else {
     for(const y of state.yachts) if((y.name).toLowerCase().includes(q)) add("yacht",y.id,y.name,"Yacht");
     for(const a of state.areas) if((a.name+" "+(a.spec||"")+" "+(a.note||"")).toLowerCase().includes(q)) add("area",a.id,a.name,yachtName(a.yachtId)+" · "+a.group);

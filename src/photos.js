@@ -1,3 +1,4 @@
+import { friendlyError, isCloud, signedUrls, toast, uploadPhoto } from "./cloud.js";
 import { uid } from "./lib/util.js";
 import { render } from "./render.js";
 import { load, state } from "./store.js";
@@ -38,7 +39,13 @@ export function fileToBlob(file,maxDim,quality){
 }
 
 export function hydrateAreaPhotos(){
-  document.querySelectorAll("img[data-photo]").forEach(img=>{
+  const cloudImgs = [...document.querySelectorAll("img[data-path]")].filter(i=>!i.dataset.loaded);
+  if(cloudImgs.length){
+    signedUrls(cloudImgs.map(i=>i.dataset.path)).then(urls=>{
+      for(const img of cloudImgs){ const u = urls[img.dataset.path]; if(u){ img.src = u; img.dataset.loaded = "1"; } }
+    }).catch(()=>{});
+  }
+  document.querySelectorAll("img[data-photo]:not([data-path])").forEach(img=>{
     if(img.dataset.loaded) return;
     const key = img.getAttribute("data-photo");
     ImageDB.get(key).then(blob=>{
@@ -51,6 +58,15 @@ export function hydrateAreaPhotos(){
 
 export async function addAreaPhoto(areaId,file){
   const a = state.areas.find(x=>x.id===areaId); if(!a) return;
+  if(isCloud()){
+    try{
+      toast("Uploading photo…");
+      const blob = await fileToBlob(file,1600,0.75);
+      const p = await uploadPhoto(blob, { yachtId: a.yachtId, areaId: a.id, kind: "reference" });
+      a.photos = a.photos || []; a.photos.push(p); toast("Photo added."); render();
+    }catch(e){ toast("Couldn't add the photo: "+friendlyError(e), "error"); }
+    return;
+  }
   try{
     const blob = await fileToBlob(file,1280,0.72);
     const pid = uid("ph");

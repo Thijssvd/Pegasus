@@ -1,5 +1,6 @@
-import { freqLabel } from "../lib/schedule.js";
-import { esc, uid } from "../lib/util.js";
+import { freqLabel, isCabinArea } from "../lib/schedule.js";
+import { newId } from "../lib/ids.js";
+import { esc } from "../lib/util.js";
 import { render } from "../render.js";
 import { state, ui, yachtById } from "../store.js";
 import { closeModal } from "../ui/modals.js";
@@ -51,7 +52,7 @@ export function viewAreaDetail(a){
   h += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag y">'+esc(y?y.name:"")+'</span><span class="tag">'+esc(a.group)+'</span></div>';
   if(a.spec) h += '<div style="font-size:13px;color:var(--ink2);margin-top:8px">'+esc(a.spec)+'</div>';
   h += '<div class="sectitle" style="margin:12px 0 6px">Note / specific instructions</div>';
-  h += '<textarea id="areaNote" data-area="'+a.id+'" placeholder="Specific cleaning products, quirks, what good looks like..." style="width:100%;min-height:70px;border:1px solid var(--line2);border-radius:9px;padding:9px 11px">'+esc(a.note||"")+'</textarea>';
+  h += '<textarea id="areaNote" data-manager-edit data-area="'+a.id+'" placeholder="Specific cleaning products, quirks, what good looks like..." style="width:100%;min-height:70px;border:1px solid var(--line2);border-radius:9px;padding:9px 11px">'+esc(a.note||"")+'</textarea>';
   h += '</div>';
 
   h += '<div class="toolbar" style="margin-bottom:10px"><div class="sectitle" style="margin:0">Setup photos</div>';
@@ -61,7 +62,7 @@ export function viewAreaDetail(a){
   } else {
     h += '<div class="photogrid" style="margin-bottom:16px">';
     for(const p of photos){
-      h += '<figure class="photo"><img data-photo="'+p.id+'" alt="'+esc(a.name)+' setup"><button class="photodel" data-action="delPhoto" data-area="'+a.id+'" data-photo="'+p.id+'" title="Remove photo">×</button></figure>';
+      h += '<figure class="photo"><img data-photo="'+p.id+'"'+(p.path?' data-path="'+esc(p.path)+'"':'')+' alt="'+esc(a.name)+' setup"><button class="photodel" data-action="delPhoto" data-area="'+a.id+'" data-photo="'+p.id+'" title="Remove photo">×</button></figure>';
     }
     h += '</div>';
   }
@@ -99,6 +100,7 @@ export function openAreaModal(id, presetYacht){
   for(const g of ["Guest","Crew","Common"]) b += '<option'+(a&&a.group===g?" selected":"")+'>'+g+'</option>';
   b += '</select></div></div>';
   b += '<div class="field"><label>Details (beds, bathroom, etc.)</label><input id="ar_spec" value="'+esc(a?a.spec:"")+'"></div>';
+  b += '<div class="field"><label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-weight:500"><input type="checkbox" id="ar_cabin"'+((a ? isCabinArea(a) : false)?" checked":"")+'> This is a cabin (gets “per cabin” routines)</label></div>';
   b += '</div>';
   b += '<div class="sheet-ft"><button class="btn lite" data-action="closeModal">Cancel</button><button class="btn brass" data-action="saveArea" data-id="'+(a?a.id:"")+'">Save area</button></div>';
   document.getElementById("sheet").innerHTML = b;
@@ -115,13 +117,13 @@ export function saveArea(id){
   if(id){
     const a = state.areas.find(x=>x.id===id);
     if(!a) return;
-    a.name = name; a.group = group; a.spec = spec;
+    a.name = name; a.group = group; a.spec = spec; a.isCabin = document.getElementById("ar_cabin").checked;
     if(a.yachtId !== yachtId){
       a.yachtId = yachtId;
       state.sops.forEach(s=>{ if(s.areaId===a.id) s.yachtId = yachtId; });
     }
   } else {
-    state.areas.push({ id:uid("a"), yachtId, name, group, spec, note:"", photos:[] });
+    state.areas.push({ id:newId(), yachtId, name, group, spec, isCabin: document.getElementById("ar_cabin").checked, note:"", photos:[] });
   }
   closeModal(); render();
 }

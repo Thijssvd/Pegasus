@@ -60,6 +60,9 @@ describe("app smoke test", () => {
     document.querySelector('[data-action="addTask"]').click();
     document.getElementById("im_value").value = "Smoke test task";
     document.querySelector('#sheet [data-action="doAddTask"]').click();
+    expect(document.getElementById("atMsg").textContent).toMatch(/yacht/i); // must choose a yacht in "All yachts"
+    const sel = document.getElementById("at_yacht"); sel.value = sel.options[1].value;
+    document.querySelector('#sheet [data-action="doAddTask"]').click();
     expect(document.getElementById("view").textContent).toContain("Smoke test task");
   });
 

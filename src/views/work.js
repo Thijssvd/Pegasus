@@ -1,7 +1,9 @@
+import { isCloud, toast, friendlyError, uploadPhoto } from "../cloud.js";
+import { newId } from "../lib/ids.js";
 import { esc, uid } from "../lib/util.js";
 import { ImageDB, fileToBlob } from "../photos.js";
 import { render } from "../render.js";
-import { state, ui, yachtById } from "../store.js";
+import { personName, state, ui, yachtById } from "../store.js";
 import { closeModal, showSheet } from "../ui/modals.js";
 
 export const WO_STATUS = ["scheduled","in-progress","done","signed-off"];
@@ -44,13 +46,13 @@ export function openWorkModal(id, preset){
   b += '<div class="field"><label>Status</label><select id="wo_status">';
   for(const s of WO_STATUS) b += '<option value="'+s+'"'+(st===s?" selected":"")+'>'+woStatusLabel(s)+'</option>';
   b += '</select></div>';
-  b += '</div><div class="sheet-ft"><button class="btn lite" data-action="closeModal">Cancel</button><button class="btn brass" data-action="saveWork" data-id="'+(w?w.id:"")+'">Save</button></div>';
+  b += '</div><div class="sheet-ft"><button class="btn lite" data-action="closeModal">Cancel</button><button class="btn brass" data-action="saveWork" data-id="'+(w?w.id:"")+'" data-finding="'+esc(preset.findingId||"")+'">Save</button></div>';
   showSheet(b, "#wo_title");
 }
 
-export function saveWork(id){
+export function saveWork(id, findingId){
   const title = document.getElementById("wo_title").value.trim();
-  if(!title) return;
+  if(!title){ alert("Please enter a title."); return; }
   const obj = {
     title,
     yachtId: document.getElementById("f_wo_yacht").value,
@@ -65,7 +67,11 @@ export function saveWork(id){
     status: document.getElementById("wo_status").value
   };
   if(id){ const w = state.workOrders.find(x=>x.id===id); if(w) Object.assign(w,obj); }
-  else { obj.id = uid("wo"); obj.photos = []; obj.findingIds = []; obj.createdAt = Date.now(); obj.signedOffBy = null; obj.signedOffAt = null; state.workOrders.push(obj); }
+  else {
+    obj.id = newId(); obj.photos = []; obj.signedOffBy = null; obj.signedOffAt = null; state.workOrders.push(obj);
+    const f = findingId ? state.findings.find(x=>x.id===findingId) : null;
+    if(f){ f.workOrderId = obj.id; f.status = "work_order"; }
+  }
   closeModal(); render();
 }
 
@@ -101,10 +107,10 @@ export function viewWork(){
       h += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px">'+woStatusBadge(w.status)+'<span class="tag y">'+esc(y?y.name:"")+'</span>'+(ar?'<span class="tag">'+esc(ar.name)+'</span>':'')+'</div>';
       h += '<div style="font-weight:700;font-size:15px;color:var(--navy)">'+esc(w.title)+'</div>';
       if(w.scope) h += '<div style="font-size:13px;color:var(--ink2);margin-top:4px;white-space:pre-wrap">'+esc(w.scope)+'</div>';
-      h += '<div class="findmeta" style="margin-top:6px">'+esc(w.contractor||"Contractor TBC")+(w.dueDate?' · due '+esc(w.dueDate)+(w.dueTime?' '+esc(w.dueTime):''):'')+(w.invoiceRef?' · inv '+esc(w.invoiceRef):'')+(w.signedOffBy?' · signed off by '+esc(w.signedOffBy):'')+'</div>';
+      h += '<div class="findmeta" style="margin-top:6px">'+esc(w.contractor||"Contractor TBC")+(w.dueDate?' · due '+esc(w.dueDate)+(w.dueTime?' '+esc(w.dueTime):''):'')+(w.invoiceRef?' · inv '+esc(w.invoiceRef):'')+(w.signedOffBy?' · signed off by '+esc(personName(w.signedOffBy, w.signedOffBy)):'')+'</div>';
       if((w.photos||[]).length){
         h += '<div class="photogrid" style="margin-top:10px">';
-        for(const p of (w.photos||[])) h += '<figure class="photo"><img data-photo="'+p.id+'" alt=""><button class="photodel" data-action="woDelPhoto" data-id="'+w.id+'" data-photo="'+p.id+'" title="Remove">×</button></figure>';
+        for(const p of (w.photos||[])) h += '<figure class="photo"><img data-photo="'+p.id+'"'+(p.path?' data-path="'+esc(p.path)+'"':'')+' alt="'+esc(p.kind||"")+' photo"><button class="photodel" data-action="woDelPhoto" data-id="'+w.id+'" data-photo="'+p.id+'" title="Remove">×</button></figure>';
         h += '</div>';
       }
       h += '<div class="sm" style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">';
@@ -123,6 +129,15 @@ export function viewWork(){
 
 export async function addWorkPhoto(woId,kind,file){
   const w = state.workOrders.find(x=>x.id===woId); if(!w) return;
+  if(isCloud()){
+    try{
+      toast("Uploading photo…");
+      const blob = await fileToBlob(file,1600,0.75);
+      const p = await uploadPhoto(blob, { yachtId: w.yachtId, workOrderId: w.id, kind: kind||"before" });
+      w.photos = w.photos || []; w.photos.push(p); toast("Photo added."); render();
+    }catch(e){ toast("Couldn't add the photo: "+friendlyError(e), "error"); }
+    return;
+  }
   try{
     const blob = await fileToBlob(file,1280,0.72);
     const pid = uid("wp");

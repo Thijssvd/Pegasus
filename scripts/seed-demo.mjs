@@ -87,6 +87,7 @@ const TEMPLATES = [
   { name: "Owner arrival", kind: "owner_arrival", items: ["All cabins made up to owner standard", "Owner's preferred pillows and bedding in place", "Toiletries and amenities restocked to owner preferences", "Fresh flowers in saloon and master cabin", "Wine, champagne and soft drinks chilled", "Glassware polished and set", "Lighting scenes and cabin temperature set", "Welcome card and towels placed", "Final walkthrough of all guest areas"] },
   { name: "Owner departure", kind: "owner_departure", items: ["Check all cabins for left items", "Strip beds and send linen to laundry", "Record consumables used", "Clean and secure all guest areas", "Report any damage or defects", "Switch boat to no-guests routines"] },
   { name: "Charter turnover", kind: "charter_turnover", items: ["Check cabins for guest belongings", "Strip all beds, towels and robes", "Deep clean heads and showers", "Vacuum and spot-clean carpets and upholstery", "Restock amenities and minibar", "Inventory check: glassware, china, silver", "Log damages for APA / deposit", "Make up cabins for next guests", "Final inspection by manager"] },
+  { name: "Guest readiness", kind: "custom", items: ["Cabins set to standard", "Welcome amenities & toiletries placed", "Wine/champagne chilled, glassware set", "Fresh flowers arranged", "Lighting & cabin temperature set", "Final walkthrough & sign-off"] },
   { name: "Rental changeover", kind: "rental_changeover", items: ["Check-out inspection: damages and missing items", "Strip beds and towels; bag for laundry", "Clean heads, galley and saloon", "Empty fridge and bins", "Restock amenities, coffee and water", "Make beds with fresh linen", "Set welcome pack and house manual", "Photos of finished cabins", "Lock-up and key box check"] },
 ];
 
@@ -144,6 +145,7 @@ export async function seedDemo(c) {
     // Checklist templates (shared)
     const T = {};
     for (const t of TEMPLATES) T[t.kind] = await ins("checklist_templates", { name: t.name, kind: t.kind, items: t.items });
+    const runItemsFor = (name) => TEMPLATES.find((t) => t.name === name).items;
     const runItems = (kind, doneCount = 0, by = null) => TEMPLATES.find((t) => t.kind === kind).items.map((text, i) => ({
       text, done: i < doneCount, ok: i < doneCount ? true : null, note: "", done_by: i < doneCount ? by : null, done_at: i < doneCount ? new Date().toISOString() : null,
     }));
@@ -159,6 +161,7 @@ export async function seedDemo(c) {
     // Checklist runs created from trips
     await ins("checklist_runs", { yacht_id: Y.seabreeze, trip_id: trips.seabreezeOwner, template_id: T.owner_arrival, kind: "owner_arrival", title: "Owner arrival — Sea Breeze", due_date: day(4), items: runItems("owner_arrival", 0) });
     await ins("checklist_runs", { yacht_id: Y.wanderer, trip_id: trips.wandererStay2, template_id: T.rental_changeover, kind: "rental_changeover", title: "Rental changeover — Wanderer", due_date: day(2), items: runItems("rental_changeover", 3, ids.lena) });
+    await ins("checklist_runs", { yacht_id: Y.seabreeze, template_id: T.custom, kind: "custom", title: "Guest readiness — Sea Breeze", due_date: day(4), items: runItemsFor("Guest readiness").map((text, i) => ({ text, done: i < 2, ok: i < 2 ? true : null, note: "", done_by: i < 2 ? ids.mia : null, done_at: i < 2 ? new Date().toISOString() : null })) });
     await ins("checklist_runs", { yacht_id: Y.aurora, trip_id: trips.auroraCharter, template_id: T.charter_turnover, kind: "charter_turnover", title: "Charter turnover — Aurora", due_date: day(4), items: runItems("charter_turnover", 0) });
 
     // Tasks around today
@@ -178,8 +181,8 @@ export async function seedDemo(c) {
     await ins("task_comments", { task_id: tOverdue, author_id: ids.sophie, body: "Couldn't get in yesterday, guests were using it. Will do first thing." });
 
     // Findings and work orders
-    const woVarnish = await ins("work_orders", { yacht_id: Y.horizon, area_id: A.horizon["Dining room"], contact_id: C.varnish, title: "Repair and re-varnish dining table edge", contractor: "Nordic Varnish & Wood", scope: "Sand back water damage on table edge, 3 coats satin varnish. Check colour match before final coat.", start_date: day(-3), due_date: day(6), status: "in_progress", created_by: M });
-    await ins("work_orders", { yacht_id: Y.aurora, area_id: A.aurora["Main saloon"], contact_id: C.upholstery, title: "Deep clean saloon sofas after charter", contractor: "Riviera Upholstery", scope: "Steam clean all saloon seating; treat red-wine stain on port sofa.", due_date: day(5), status: "scheduled", created_by: M });
+    const woVarnish = await ins("work_orders", { yacht_id: Y.horizon, area_id: A.horizon["Dining room"], contact_id: C.varnish, title: "Repair and re-varnish dining table edge", contractor: "Nordic Varnish & Wood", contact_info: "+31 6 1234 5678", scope: "Sand back water damage on table edge, 3 coats satin varnish. Check colour match before final coat.", start_date: day(-3), due_date: day(6), status: "in_progress", created_by: M });
+    await ins("work_orders", { yacht_id: Y.aurora, area_id: A.aurora["Main saloon"], contact_id: C.upholstery, title: "Deep clean saloon sofas after charter", contractor: "Riviera Upholstery", contact_info: "marco@example.com", scope: "Steam clean all saloon seating; treat red-wine stain on port sofa.", due_date: day(5), status: "scheduled", created_by: M });
     await ins("findings", { yacht_id: Y.aurora, area_id: A.aurora["Guest cabin port"], type: "Leak", severity: "high", note: "Water under the shower tray, port guest cabin. Towels down, engineer informed.", reported_by: ids.sophie });
     const tStain = await task({ yacht_id: Y.wanderer, area_id: A.wanderer["Saloon & dinette"], source: "finding", date: day(0), title: "Remove coffee stain on dinette cushion", category: "Carpets & Upholstery", duration_min: 30, assignee_id: ids.lena });
     await ins("findings", { yacht_id: Y.wanderer, area_id: A.wanderer["Saloon & dinette"], type: "Stain", severity: "medium", note: "Coffee stain on dinette cushion after last guests.", status: "assigned", task_id: tStain, reported_by: ids.lena });

@@ -1,6 +1,8 @@
 import { CATS, DAYS } from "../constants.js";
 import { freqLabel } from "../lib/schedule.js";
-import { esc, uid } from "../lib/util.js";
+import { newId } from "../lib/ids.js";
+import { WHEN_MAP, whenFromApplies } from "../lib/mappers.js";
+import { addDays, esc, mondayOf, ymd } from "../lib/util.js";
 import { render } from "../render.js";
 import { state, ui, yachtById } from "../store.js";
 import { closeModal } from "../ui/modals.js";
@@ -26,7 +28,7 @@ export function viewSops(){
     h += '<span class="tag '+(y?'y':'')+'">'+esc(y?y.name:"All yachts")+'</span>';
     if(s.areaId){ const ar = state.areas.find(x=>x.id===s.areaId); if(ar) h += ' <span class="tag">'+esc(ar.name)+'</span>'; }
     if(!s.areaId && s.scope && s.scope!=="yacht"){ const lbl = s.scope==="guestCabin"?"Per guest cabin":s.scope==="crewCabin"?"Per crew cabin":"Per cabin"; h += ' <span class="tag">'+lbl+'</span>'; }
-    if(s.when && s.when!=="always"){ const wl = s.when==="in"?"In-season":s.when==="guests"?"Guests aboard":s.when==="noguests"?"Guests off":"Off-season"; h += ' <span class="tag">'+wl+'</span>'; }
+    if(s.when && s.when!=="always"){ const wl = WHEN_LABELS[s.when] || "Selected statuses"; h += ' <span class="tag">'+esc(wl)+'</span>'; }
     if(s.dur) h += ' <span class="tag">'+s.dur+' min</span>';
     h += '</div>';
     if(s.steps && s.steps.length){
@@ -45,6 +47,9 @@ export function viewSops(){
   return h;
 }
 
+const WHEN_LABELS = { in:"In-season", guests:"Guests aboard", noguests:"Guests off", off:"Off-season", yard:"Yard / refit", custom:"Selected statuses" };
+const WHEN_OPTIONS = [["always","Always"],["in","In-season (guests on or off)"],["guests","In-season · guests aboard"],["noguests","In-season · guests off"],["off","Off-season"],["yard","Yard / refit"]];
+
 export function openSopModal(id, opts){
   opts = opts || {};
   const s = id ? state.sops.find(x=>x.id===id) : null;
@@ -54,7 +59,7 @@ export function openSopModal(id, opts){
   if(presetArea){ const pa = state.areas.find(a=>a.id===presetArea); if(pa) presetYacht = pa.yachtId; }
   const anchor = s ? (s.anchor||1) : 1;
   const scopeVal = s ? (s.scope||"yacht") : "yacht";
-  const whenVal = s ? (s.when||"always") : "always";
+  const whenVal = s ? (Array.isArray(s.appliesIn) ? whenFromApplies(s.appliesIn) : (s.when||"always")) : "always";
   let body = '<div class="sheet-hd"><h3>'+(isNew?"New SOP":"Edit SOP")+'</h3><button data-action="closeModal">×</button></div>';
   body += '<div class="sheet-bd">';
   body += '<div class="field"><label>Title</label><input id="f_title" value="'+esc(s?s.title:"")+'" placeholder="e.g. Guest Cabin Deep Clean"></div>';
@@ -70,7 +75,8 @@ export function openSopModal(id, opts){
   for(const sc of [["yacht","Whole yacht (one task)"],["guestCabin","Per guest cabin"],["crewCabin","Per crew cabin"],["cabin","Per cabin (guest + crew)"]]) body += '<option value="'+sc[0]+'"'+(scopeVal===sc[0]?" selected":"")+'>'+sc[1]+'</option>';
   body += '</select><div class="hint">“Per cabin” makes a separate, individually assignable task for each cabin.</div></div>';
   body += '<div class="field"><label>Applies during</label><select id="f_when">';
-  for(const w of [["always","Always"],["in","In-season (guests on or off)"],["guests","In-season · guests aboard"],["noguests","In-season · guests off"],["off","Off-season"]]) body += '<option value="'+w[0]+'"'+(whenVal===w[0]?" selected":"")+'>'+w[1]+'</option>';
+  for(const w of WHEN_OPTIONS) body += '<option value="'+w[0]+'"'+(whenVal===w[0]?" selected":"")+'>'+w[1]+'</option>';
+  if(whenVal==="custom") body += '<option value="custom" selected>Keep current selection</option>';
   body += '</select></div>';
   body += '<div class="fieldrow">';
   body += '<div class="field"><label>Frequency</label><select id="f_freq">';
@@ -138,6 +144,7 @@ export function saveSop(id){
     areaId: areaId,
     scope: areaId ? "yacht" : scopeSel,
     when: (document.getElementById("f_when")||{}).value || "always",
+    appliesIn: null,
     category: document.getElementById("f_cat").value,
     freq, anchor,
     days: days,
@@ -148,12 +155,19 @@ export function saveSop(id){
     materials: document.getElementById("f_mats").value.trim(),
     safety: document.getElementById("f_safety").value.trim()
   };
-  if(id){
-    const s = state.sops.find(x=>x.id===id);
-    Object.assign(s,obj);
-    state.tasks = state.tasks.filter(t=> !(t.sopId===id && t.status!=="done"));
+  const prev = id ? state.sops.find(x=>x.id===id) : null;
+  obj.appliesIn = obj.when==="custom" && prev ? prev.appliesIn : (WHEN_MAP[obj.when] || WHEN_MAP.always);
+  if(obj.when==="custom") obj.when = whenFromApplies(obj.appliesIn);
+  // Every-2-weeks routines start this week unless they already had a start week on the same weekday.
+  if(freq==="biweekly") obj.startsOn = (prev && prev.startsOn && prev.anchor===anchor) ? prev.startsOn : ymd(addDays(mondayOf(new Date()), (anchor||1)-1));
+  else obj.startsOn = freq==="once" ? (prev && prev.startsOn) || null : null;
+  if(prev){
+    Object.assign(prev,obj);
+    // Re-plan only future tasks nobody has touched; history and work in progress stay.
+    const today = ymd(new Date());
+    state.tasks = state.tasks.filter(t=> !(t.sopId===id && t.source==="sop" && t.status==="todo" && !t.assignee && !t.note && t.date>=today));
   } else {
-    obj.id = uid("s");
+    obj.id = newId();
     state.sops.push(obj);
   }
   closeModal();

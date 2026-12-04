@@ -39,10 +39,12 @@ index.html            page shell (header, tabs, dialogs)
 src/main.js           start-up: loads data, renders, starts sync
 src/styles.css        all styling
 src/constants.js      settings and fixed lists
-src/store.js          app data (state) + saving to the device
+src/store.js          app data in memory (state)
 src/auth.js           sign-in screens, invite / reset links
 src/users.js          Users & access (manager): invite, roles, deactivate
-src/sync.js           temporary cloud copy of the app data (until step 5)
+src/cloud.js          shared database: load, save changes, live updates, photos
+src/perms.js          what each role (manager / crew / viewer) may do on screen
+src/lib/mappers.js    database rows <-> screen data
 src/supabase.js       connection to Supabase
 src/tasks.js          turns SOPs into tasks per day, task cards
 src/readiness.js      guest readiness checklist + daily digest

@@ -1,19 +1,23 @@
 import "./styles.css";
 import { updateUserChip } from "./accountEvents.js";
-import { currentUser, startAuth } from "./auth.js";
+import { isLocalMode, startAuth } from "./auth.js";
+import { flush, inLoadedRange, isCloud, reload, startCloud, stopCloud, toast, friendlyError } from "./cloud.js";
 import { KEY } from "./constants.js";
 import { ensureAreasState, normalizeSopsAndTasks, seed } from "./data/seed.js";
 import { initEvents } from "./events.js";
 import { parseYmd } from "./lib/util.js";
+import { isStaffRole } from "./perms.js";
 import { render } from "./render.js";
 import { load, normalizeLoadedState, setState, ui } from "./store.js";
-import { flushPush, startSync, stopSync } from "./sync.js";
+import { ensureWeek, setGenerationAllowed } from "./tasks.js";
 import { onUsersChange, resetUsers } from "./users.js";
-import { ensureWeek } from "./tasks.js";
 import { initInstallPrompt } from "./views/settings.js";
 
 initEvents();
 initInstallPrompt();
+
+// Routine tasks are created by manager/crew devices for days whose tasks are loaded.
+setGenerationAllowed((ds) => isLocalMode() || (isCloud() && isStaffRole() && inLoadedRange(ds)));
 
 function loadLocalData(){
   setState(load() || seed());
@@ -22,7 +26,6 @@ function loadLocalData(){
   normalizeSopsAndTasks();
   ensureWeek(parseYmd(ui.date));
 }
-loadLocalData();
 
 const TABS = ["today","watch","week","work","areas","sops","overview","settings"];
 const hashTab = (location.hash||"").replace("#","");
@@ -30,23 +33,38 @@ if(TABS.indexOf(hashTab)>=0) ui.tab = hashTab;
 
 onUsersChange(function(){ if(ui.tab==="settings") render(); });
 
+function showLoading(text){
+  document.getElementById("view").innerHTML = '<div class="empty" style="margin-top:24px">'+text+'</div>';
+}
+
 // Nothing is shown until the person is signed in (or in local development mode).
 startAuth({
-  onSignedIn(){ updateUserChip(); render(); startSync(); },
-  onLocal(){ updateUserChip(); render(); },
-  async beforeSignOut(){ await flushPush(); },
+  async onSignedIn(){
+    updateUserChip();
+    showLoading("Loading the fleet…");
+    try{
+      await startCloud({ render });
+      render();
+    }catch(e){
+      showLoading("Couldn't load the fleet: "+friendlyError(e)+' <button class="mini" data-action="retryLoad">Try again</button>');
+    }
+  },
+  onLocal(){ loadLocalData(); updateUserChip(); render(); },
+  async beforeSignOut(){ try{ await flush(); }catch(e){ /* sign out anyway */ } },
   onSignedOut(){
-    stopSync();
+    stopCloud();
     resetUsers();
     updateUserChip();
-    // Don't leave the previous person's data on a shared device.
     try{ localStorage.removeItem(KEY); }catch(e){}
-    loadLocalData();
+    setState(null);
     document.getElementById("view").innerHTML = "";
   },
 });
 
-window.addEventListener("online", function(){ if(currentUser()) startSync(); });
+document.addEventListener("click", (e)=>{
+  if(e.target.closest('[data-action="retryLoad"]')){ showLoading("Loading the fleet…"); startCloud({ render }).then(render).catch((err)=>{ showLoading("Couldn't load the fleet: "+friendlyError(err)+' <button class="mini" data-action="retryLoad">Try again</button>'); toast(friendlyError(err),"error"); }); }
+});
+window.addEventListener("online", function(){ if(isCloud()) reload(); });
 if("serviceWorker" in navigator && location.protocol !== "file:"){
   navigator.serviceWorker.register("sw.js").catch(()=>{});
 }

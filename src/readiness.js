@@ -1,7 +1,7 @@
 import { defaultReadinessItems } from "./data/seed.js";
+import { newId } from "./lib/ids.js";
 import { esc, fmtDate, uid, ymd } from "./lib/util.js";
-import { state, yachtName } from "./store.js";
-import { getWatch, watchName } from "./views/watch.js";
+import { personName, state, yachtName } from "./store.js";
 import { woStatusLabel } from "./views/work.js";
 
 export function readinessRun(yid){ return state.readiness[yid] || null; }
@@ -11,9 +11,11 @@ export function readinessDone(run){ return run ? run.items.filter(i=>i.done).len
 export function startReadiness(yid, force){
   const cur = state.readiness[yid];
   if(cur && !cur.signedOffAt && !force) return;
+  const items = (state.readinessTemplate && state.readinessTemplate.length ? state.readinessTemplate : defaultReadinessItems());
   state.readiness[yid] = {
-    items: (state.readinessTemplate || defaultReadinessItems()).map(l=>({id:uid("rd"), label:l, done:false, doneAt:null})),
-    startedAt: Date.now(), signedOffAt:null, signedOffBy:null
+    id: newId(), yachtId: yid, templateId: state.readinessTemplateId || null, dueDate: ymd(new Date()),
+    items: items.map((l,i)=>({id:"i"+i, label:l, done:false, doneAt:null})),
+    startedAt: new Date().toISOString(), signedOffAt:null, signedOffBy:null
   };
 }
 
@@ -50,14 +52,15 @@ export function digestText(){
   const openW = state.workOrders.filter(w=>w.status!=="signed-off");
   const lines = [];
   lines.push("Interior handover — "+fmtDate(d));
-  lines.push("Watch: "+watchName(getWatch(ds)));
+  const flagged = state.tasks.filter(t=>t.status==="flagged");
+  lines.push("Flagged ("+flagged.length+"): "+(flagged.length?flagged.map(t=>t.title+" – "+yachtName(t.yachtId)+(t.flagReason?" ("+t.flagReason+")":"")).join("; "):"none"));
   lines.push("Done today ("+done.length+"): "+(done.length?done.slice(0,8).map(t=>t.title).join("; ")+(done.length>8?" …":""):"none"));
   lines.push("Awaiting approval ("+pend.length+"): "+(pend.length?pend.map(t=>t.title).join("; "):"none"));
   lines.push("Open findings ("+openF.length+"): "+(openF.length?openF.slice(0,8).map(f=>f.type+" – "+yachtName(f.yachtId)).join("; "):"none"));
   lines.push("Open work orders ("+openW.length+"): "+(openW.length?openW.slice(0,8).map(w=>w.title+" ["+woStatusLabel(w.status)+"]").join("; "):"none"));
   for(const y of state.yachts){
     const run = readinessRun(y.id);
-    const r = run ? (readinessDone(run)+"/"+run.items.length+(run.signedOffAt?" (signed off)":"")) : "not started";
+    const r = run ? (readinessDone(run)+"/"+run.items.length+(run.signedOffAt?" (signed off"+(run.signedOffBy?" by "+personName(run.signedOffBy, run.signedOffBy):"")+")":"")) : "not started";
     const arr = y.nextArrival ? (" · next guests "+y.nextArrival) : "";
     lines.push("Readiness – "+y.name+": "+r+arr);
   }
