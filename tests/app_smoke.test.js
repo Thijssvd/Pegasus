@@ -1,83 +1,73 @@
-// Smoke tests for the real app file (pwa/index.html), loaded in a simulated browser.
-// These catch the failures that took production down: syntax errors, merge-conflict
-// markers and broken CSS.
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { JSDOM, VirtualConsole } from "jsdom";
-import { readFileSync } from "node:fs";
+// @vitest-environment jsdom
+// Smoke test for the REAL app: builds the page from index.html, runs src/main.js,
+// and clicks through every tab. Catches script errors, broken imports and
+// merge-conflict text before they can reach production.
+import { describe, it, expect, beforeAll } from "vitest";
+import { readFileSync, readdirSync } from "node:fs";
 import { execSync } from "node:child_process";
+import { resolve } from "node:path";
 
-const APP = new URL("../pwa/index.html", import.meta.url);
+const ROOT = resolve(__dirname, "..");
+
 const TABS = ["today", "watch", "week", "work", "areas", "sops", "overview", "settings"];
-
-function loadApp() {
-  const errors = [];
-  const virtualConsole = new VirtualConsole();
-  virtualConsole.on("jsdomError", (e) => errors.push(String(e.message).split("\n")[0]));
-  const dom = new JSDOM(readFileSync(APP, "utf8"), {
-    runScripts: "dangerously",
-    url: "https://pegasus.test/",
-    virtualConsole,
-    pretendToBeVisual: true,
-  });
-  return { dom, errors };
-}
+const errors = [];
 
 describe("tracked source files", () => {
   it("contain no merge-conflict markers", () => {
-    const files = execSync("git ls-files", { encoding: "utf8" })
+    let listing;
+    try { listing = execSync("git ls-files", { encoding: "utf8", cwd: ROOT }); }
+    catch { listing = ["index.html", ...readdirSync(resolve(ROOT, "src"), { recursive: true }).map((f) => "src/" + f)].join("\n"); }
+    const files = listing
       .split(/\r?\n/)
       .filter((f) => /\.(html|js|mjs|cjs|css|json|toml|yml|md)$/.test(f));
-    const offenders = [];
-    for (const f of files) {
-      const text = readFileSync(new URL("../" + f, import.meta.url), "utf8");
-      if (/^(<{7} |={7}\s*$|>{7} )/m.test(text)) offenders.push(f);
-    }
+    const offenders = files.filter((f) =>
+      /^(<{7} |={7}\s*$|>{7} )/m.test(readFileSync(resolve(ROOT, f), "utf8")));
     expect(offenders).toEqual([]);
   });
 });
 
-describe("app smoke test (pwa/index.html)", () => {
-  let dom, errors;
-  beforeAll(() => {
-    ({ dom, errors } = loadApp());
-    dom.window.alert = () => {};
+describe("app smoke test", () => {
+  beforeAll(async () => {
+    const html = readFileSync(resolve(ROOT, "index.html"), "utf8");
+    document.body.innerHTML = /<body[^>]*>([\s\S]*)<\/body>/.exec(html)[1].replace(/<script[\s\S]*?<\/script>/g, "");
+    localStorage.clear();
+    localStorage.setItem("pegasus_auth_dismissed", "1");
+    window.alert = () => {};
+    window.addEventListener("error", (e) => errors.push(e.message));
+    await import("../src/main.js");
   });
-  afterAll(() => dom && dom.window.close());
 
-  it("loads without script or CSS errors", () => {
+  it("starts without errors and seeds demo data", () => {
     expect(errors).toEqual([]);
-  });
-
-  it("seeds demo data on first start", () => {
-    const raw = dom.window.localStorage.getItem("pegasus_interior_ops_v1");
-    expect(raw).toBeTruthy();
-    const state = JSON.parse(raw);
+    const state = JSON.parse(localStorage.getItem("pegasus_interior_ops_v1"));
     expect(state.yachts.length).toBeGreaterThan(0);
     expect(state.sops.length).toBeGreaterThan(0);
   });
 
   it.each(TABS)("renders the %s tab", (tab) => {
-    const doc = dom.window.document;
-    doc.querySelector(`.tab[data-tab="${tab}"]`).click();
-    const view = doc.getElementById("view");
-    expect(view.textContent.trim().length).toBeGreaterThan(20);
-    expect(doc.querySelector(`.tab[data-tab="${tab}"]`).classList.contains("active")).toBe(true);
+    document.querySelector(`.tab[data-tab="${tab}"]`).click();
+    expect(document.getElementById("view").textContent.trim().length).toBeGreaterThan(20);
+    expect(document.querySelector(`.tab[data-tab="${tab}"]`).classList.contains("active")).toBe(true);
     expect(errors).toEqual([]);
   });
 
+  it("adds a manual task from the Today tab", () => {
+    document.querySelector('.tab[data-tab="today"]').click();
+    document.querySelector('[data-action="addTask"]').click();
+    document.getElementById("im_value").value = "Smoke test task";
+    document.querySelector('#sheet [data-action="doAddTask"]').click();
+    expect(document.getElementById("view").textContent).toContain("Smoke test task");
+  });
+
   it("asks for confirmation before removing a photo", () => {
-    const w = dom.window, doc = w.document;
-    const state = JSON.parse(w.localStorage.getItem("pegasus_interior_ops_v1"));
-    const area = state.areas[0];
-    const btn = doc.createElement("button");
-    btn.dataset.action = "delPhoto";
-    btn.dataset.area = area.id;
-    btn.dataset.photo = "ph_test";
-    doc.body.appendChild(btn);
+    const state = JSON.parse(localStorage.getItem("pegasus_interior_ops_v1"));
+    const btn = document.createElement("button");
+    Object.assign(btn.dataset, { action: "delPhoto", area: state.areas[0].id, photo: "ph_test" });
+    document.body.appendChild(btn);
     btn.click();
-    expect(doc.getElementById("modal").classList.contains("hidden")).toBe(false);
-    expect(doc.getElementById("sheet").textContent).toContain("Remove photo");
-    doc.querySelector('#sheet [data-action="closeModal"]').click();
+    expect(document.getElementById("modal").classList.contains("hidden")).toBe(false);
+    expect(document.getElementById("sheet").textContent).toContain("Remove photo");
+    document.querySelector('#sheet [data-action="closeModal"]').click();
     btn.remove();
   });
 });

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { esc, uid, initials, biPhase, cleanTitle } from "../src/logic.js";
+import { esc, uid, initials, biPhase } from "../src/lib/util.js";
+import { cleanTitle } from "../src/assistant.js";
 
 describe("string utilities", () => {
   describe("esc", () => {

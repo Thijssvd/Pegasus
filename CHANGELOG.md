@@ -2,6 +2,20 @@
 
 All notable changes to Pegasus. Newest first.
 
+## 2026-12-04 — Step 2: restructure (no change in behaviour)
+### Changed
+- The 2,700-line `pwa/index.html` is split into an `index.html` page shell, a stylesheet and **23 small JavaScript modules** in `src/`, grouped by purpose (one file per tab, plus data, sync, tasks and helpers).
+- **Vite** builds the app into `dist/`. Netlify now runs `npm run build`, which runs all the tests first, so a failing test blocks the deploy.
+- The service worker version is stamped automatically on every build. No more manual cache bumps.
+- Static files (service worker, manifest, icons) moved to `public/`. The old `interior-ops.html` redirect is removed: the app is now served at the site root.
+
+### Tests
+- The tests now run against the **real app modules** instead of a hand-copied `src/logic.js`, which has been deleted.
+- Two tests that only passed against the copy were removed. They expected the assistant's search to find yachts and crew, which the real app's assistant search never did.
+- The smoke test runs the real modules in a simulated browser, opens every tab and adds a task.
+
+### Added
+- `README.md` with setup, run and deploy instructions. `TESTING.md` rewritten.
 ## 2026-12-04 — Step 1: repair and clean-up
 ### Fixed
 - **Live app was a blank page.** Merge-conflict text had been committed into the app's JavaScript. The merge is resolved and the app loads again.

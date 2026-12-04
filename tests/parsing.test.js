@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseTime, parseDate, cleanTitle } from "../src/logic.js";
+import { parseTime, parseDate, cleanTitle } from "../src/assistant.js";
 
 describe("parsing", () => {
   describe("parseTime", () => {

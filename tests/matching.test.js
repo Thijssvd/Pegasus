@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { matchYacht, matchArea, resolveYachtName, resolveAreaName } from "../src/logic.js";
+import { matchYacht, matchArea, resolveYachtName, resolveAreaName } from "./helpers/app.js";
 
 const yachts = [
   { id: "ytl", name: "YTL Princess" },

@@ -1,4 +1,5 @@
-const CACHE_VERSION = "pegasus-v20";
+// The build id placeholder below is replaced on every build (see vite.config.js).
+const CACHE_VERSION = "pegasus-__BUILD_ID__";
 const ASSETS = [
   "./",
   "./index.html",

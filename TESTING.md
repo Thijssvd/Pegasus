@@ -1,49 +1,32 @@
 # Testing
 
-Pegasus is a single-file PWA (`pwa/index.html`) with inline JavaScript. Tests live in `tests/` and exercise the extracted logic in `src/logic.js`.
+The tests run against the **real app code** in `src/`. There is no copy of the logic to keep in sync.
 
 ## Commands
 
 ```
-npm test        # run the full test suite once (vitest run)
-npm run test:watch  # run vitest in watch mode
+npm test             # run all tests once
+npm run test:watch   # re-run tests as you edit
+npm run build        # run the tests, then build dist/. Deploys use this, so failing tests block a deploy.
 ```
 
-## Where tests go
+## What is tested
 
-- `tests/*.test.js` — one file per concern (date, string, frequency, sop, matching, parsing, state, search_workorders, readiness_digest).
-- `src/logic.js` — extracted pure functions that take all dependencies as parameters (no DOM, no globals). This is the testable surface.
+| File | Covers |
+|---|---|
+| `tests/app_smoke.test.js` | Loads `index.html` plus `src/main.js` in a simulated browser (jsdom), opens every tab, adds a task, and checks that photo removal asks for confirmation. Also fails if any tracked file contains merge-conflict markers. |
+| `tests/date.test.js`, `string.test.js` | `src/lib/util.js` (dates, escaping, ids) |
+| `tests/frequency.test.js`, `sop.test.js` | `src/lib/schedule.js` (when an SOP is due, and in which season/status) |
+| `tests/state.test.js` | `src/data/seed.js` (repairing and upgrading saved data) |
+| `tests/readiness_digest.test.js` | `src/readiness.js` (guest readiness, daily digest) |
+| `tests/matching.test.js`, `parsing.test.js`, `search_workorders.test.js` | Assistant helpers and work orders |
 
-## Adding new logic
+## Testing functions that use the shared app state
 
-1. Write the function in `src/logic.js` so it accepts `state`/`ui`/data as parameters rather than reading globals.
-2. Add a test in `tests/` covering the happy path, edge cases, and invalid input.
-3. Run `npm test` to confirm everything passes.
-4. When porting the function into `pwa/index.html`, import from `./src/logic.js` (or copy the implementation) and keep the test as the source of truth.
+Many app functions read the current `state`/`ui` from `src/store.js`. To test them with explicit data, use the adapters in `tests/helpers/app.js`. `withState(testState, () => fn())` installs the test data, calls the real function, and restores the previous state afterwards.
 
-## Keeping tests in sync with `pwa/index.html`
+## Adding a test
 
-`src/logic.js` is a mirror of the logic inside `pwa/index.html`. When you change behavior in `index.html`:
-
-1. Update the corresponding function in `src/logic.js` to match.
-2. Update or add tests in `tests/` for the changed behavior.
-3. Run `npm test` before considering the change complete.
-
-## Test structure
-
-Each test file uses `describe`/`it`/`expect` from vitest. Example:
-
-```js
-import { describe, it, expect } from "vitest";
-import { isDue } from "../src/logic.js";
-
-describe("isDue", () => {
-  it("daily is always due", () => {
-    expect(isDue({ freq: "daily" }, new Date())).toBe(true);
-  });
-});
-```
-
-## CI
-
-Add `npm test` to your CI pipeline so any change that breaks logic fails the build.
+1. Put pure logic (no DOM) in `src/lib/` where possible.
+2. Add `tests/<topic>.test.js` covering the normal case, edge cases and bad input.
+3. Run `npm test`.

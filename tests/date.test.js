@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   ymd, parseYmd, addDays, isoWeekday, mondayOf, weekIndex, fmtDate, rangeLabel,
-} from "../src/logic.js";
+} from "../src/lib/util.js";
 
 describe("date utilities", () => {
   describe("ymd", () => {

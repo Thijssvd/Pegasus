@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { readinessRun, readinessDone, startReadiness, defaultReadinessItems, digestText } from "../src/logic.js";
+import { readinessDone } from "../src/readiness.js";
+import { defaultReadinessItems } from "../src/data/seed.js";
+import { readinessRun, startReadiness, digestText } from "./helpers/app.js";
 
 const baseState = {
   yachts: [

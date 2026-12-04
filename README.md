@@ -1,0 +1,62 @@
+# Pegasus — Interior Ops
+
+Pegasus is a web app (installable on phones as a PWA) for running the interior department of a small yacht fleet. It covers SOPs, daily and weekly tasks, crew assignment, findings and work orders, guest readiness and handovers.
+
+Planning documents are in [`docs/`](docs/):
+- [Current state](docs/CURRENT_STATE.md)
+- [Requirements](docs/REQUIREMENTS.md)
+- [Research](docs/RESEARCH.md)
+- [Roadmap](docs/ROADMAP.md)
+
+Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+## Requirements
+- [Node.js](https://nodejs.org) 22 or newer (includes `npm`)
+
+## Run it locally
+
+```
+npm install      # first time only
+npm run dev      # starts the app at http://localhost:5173 and reloads on save
+```
+
+Other commands:
+
+| Command | What it does |
+|---|---|
+| `npm test` | Runs all automated tests |
+| `npm run build` | Runs the tests, then builds the production files into `dist/` |
+| `npm run preview` | Serves the built `dist/` locally, the same way Netlify does |
+
+## Project layout
+
+```
+index.html            page shell (header, tabs, dialogs)
+src/main.js           start-up: loads data, renders, starts sync
+src/styles.css        all styling
+src/constants.js      settings and fixed lists
+src/store.js          app data (state) + saving to the device
+src/sync.js           Supabase sign-in and cloud sync
+src/tasks.js          turns SOPs into tasks per day, task cards
+src/readiness.js      guest readiness checklist + daily digest
+src/photos.js         photo storage on the device
+src/assistant.js      AI assistant
+src/events.js         button and keyboard handling
+src/render.js         draws the current tab
+src/views/*.js        one file per tab (today, week, watch, work, areas, sops, overview, settings)
+src/ui/*.js           dialogs and search
+src/lib/*.js          pure helpers (dates, schedule rules); no screen code
+src/data/seed.js      demo data and data upgrades
+public/               copied as-is: service worker, manifest, icons
+tests/                automated tests (see TESTING.md)
+docs/                 planning documents
+```
+
+## Deploying
+
+Netlify deploys automatically from the `main` branch on GitHub (see `netlify.toml`). It runs `npm run build`, so **if a test fails, nothing is deployed**. Each build stamps a new version into the service worker, so installed apps update by themselves.
+
+## Secrets
+
+- The Supabase **publishable** key in `src/constants.js` is meant to be public. Database security rules protect the data.
+- **Never** put the Supabase *secret* key or the database password in the app or in git. Local scripts read them from `.env.local`, which git ignores.

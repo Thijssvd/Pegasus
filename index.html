@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Pegasus · Interior Ops</title>
+  <meta name="description" content="Interior SOPs, schedules and delegation for yacht crew.">
+  <meta name="theme-color" content="#0e2233">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pegasus">
+  <meta name="format-detection" content="telephone=no">
+</head>
+<body>
+<header class="app">
+  <div class="wrap">
+    <div class="brandrow">
+      <div class="brand">Pegasus<span>Interior Ops</span></div>
+      <div class="hdr-right">
+        <button class="navtoggle" data-action="toggleNav" aria-label="Open navigation">Menu</button>
+        <label class="crewsel">Crew <select id="crewFilter"></select></label>
+        <button class="ghost" data-action="openSearch">Search</button>
+        <button class="ghost" data-action="print">Print</button>
+      </div>
+    </div>
+    <div class="yachtbar" id="yachtbar"></div>
+  </div>
+</header>
+<nav class="tabs" id="tabs">
+  <div class="wrap">
+    <button class="tab" data-action="tab" data-tab="today">Today</button>
+    <button class="tab" data-action="tab" data-tab="watch">Watch</button>
+    <button class="tab" data-action="tab" data-tab="week">Week</button>
+    <button class="tab" data-action="tab" data-tab="work">Work</button>
+    <button class="tab" data-action="tab" data-tab="areas">Areas</button>
+    <button class="tab" data-action="tab" data-tab="sops">SOPs</button>
+    <button class="tab" data-action="tab" data-tab="overview">Overview</button>
+    <button class="tab" data-action="openAssistant" data-tab="assistant">Assistant</button>
+    <button class="tab" data-action="tab" data-tab="settings">Crew &amp; Settings</button>
+  </div>
+</nav>
+<main><div class="wrap" id="view"></div></main>
+<div class="modal hidden" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<div class="authgate hidden" id="authGate">
+  <div class="authcard">
+    <div class="brand">Pegasus<span>Interior Ops</span></div>
+    <h3>Sign in to sync</h3>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 12px">Use the same account on your laptop and phone. Without signing in, this device stays separate.</p>
+    <div class="field"><label>Email</label><input id="authEmail" type="email" autocomplete="username" placeholder="you@example.com"></div>
+    <div class="field"><label>Password</label><input id="authPass" type="password" autocomplete="current-password" placeholder="Password"></div>
+    <div id="authMsg" style="font-size:12px;color:var(--red);min-height:16px"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <button class="btn brass" data-action="authSignIn">Sign in</button>
+      <button class="btn lite" data-action="authSignUp">Create account</button>
+      <button class="btn lite" data-action="authOffline">Continue offline</button>
+    </div>
+  </div>
+</div>
+
+<button class="fab" data-action="toggleChat" title="Open the AI assistant">Ask AI assistant</button>
+<div class="chatpanel hidden" id="chatPanel">
+  <div class="chat-hd"><div><b>Ops assistant</b><div class="chat-sub" id="chatSub">Built-in offline. Ask, add tasks, log findings.</div></div><button data-action="toggleChat" title="Close">×</button></div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="chips" id="chatAttachChips"></div>
+  <div class="chat-input">
+    <button class="mini" data-action="chatAttach" title="Attach file">Attach</button>
+    <button class="mini" data-action="chatVoice" title="Voice input">Mic</button>
+    <input id="chatInput" placeholder="Ask or tell me what to do..." autocomplete="off">
+    <button class="btn brass sm" data-action="sendChat">Send</button>
+  </div>
+  <input type="file" id="chatFileInput" accept="image/*,application/pdf" multiple class="hidden">
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

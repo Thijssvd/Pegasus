@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { sopApplies, contextOf, areaKind, statusLabel } from "../src/logic.js";
+import { sopApplies, contextOf, areaKind, statusLabel } from "../src/lib/schedule.js";
 
 describe("SOP and task logic", () => {
   describe("contextOf", () => {

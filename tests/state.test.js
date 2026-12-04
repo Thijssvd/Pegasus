@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { normalizeSopsAndTasks, ensureAreasState, buildAreas, defaultReadinessItems } from "../src/logic.js";
+import { defaultReadinessItems } from "../src/data/seed.js";
+import { normalizeSopsAndTasks, ensureAreasState, buildAreas } from "./helpers/app.js";
 
 describe("state normalization", () => {
   describe("normalizeSopsAndTasks", () => {

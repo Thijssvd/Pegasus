@@ -1,0 +1,99 @@
+import { esc, uid } from "../lib/util.js";
+import { render } from "../render.js";
+import { findTask, state, ui } from "../store.js";
+import { crewOptions } from "../tasks.js";
+
+export function dataAttrs(obj){
+  let s = "";
+  if(obj){ for(const k in obj){ if(obj[k]!==undefined && obj[k]!==null) s += " data-"+k+'="'+esc(String(obj[k]))+'"'; } }
+  return s;
+}
+
+export function showSheet(html, focusSel){
+  document.getElementById("sheet").innerHTML = html;
+  document.getElementById("modal").classList.remove("hidden");
+  if(focusSel) setTimeout(()=>{ const el = document.querySelector(focusSel); if(el){ el.focus(); if(el.select) el.select(); } }, 50);
+}
+
+export function openInputModal(o){
+  let b = '<div class="sheet-hd"><h3>'+esc(o.title)+'</h3><button data-action="closeModal">×</button></div>';
+  b += '<div class="sheet-bd"><div class="field"><label>'+esc(o.label||"Value")+'</label>';
+  if(o.multiline) b += '<textarea id="im_value" placeholder="'+esc(o.placeholder||"")+'">'+esc(o.value||"")+'</textarea>';
+  else b += '<input id="im_value" value="'+esc(o.value||"")+'" placeholder="'+esc(o.placeholder||"")+'">';
+  b += '</div></div><div class="sheet-ft"><button class="btn lite" data-action="closeModal">Cancel</button>';
+  b += '<button class="btn '+(o.danger?'danger':'brass')+'" data-action="'+o.action+'"'+dataAttrs(o.data)+'>'+esc(o.saveLabel||"Save")+'</button></div>';
+  showSheet(b, "#im_value");
+}
+
+export function openConfirmModal(o){
+  let b = '<div class="sheet-hd"><h3>'+esc(o.title)+'</h3><button data-action="closeModal">×</button></div>';
+  b += '<div class="sheet-bd"><p style="margin:0;font-size:14px;color:var(--ink2);line-height:1.55">'+esc(o.message)+'</p></div>';
+  b += '<div class="sheet-ft"><button class="btn lite" data-action="closeModal">Cancel</button>';
+  b += '<button class="btn '+(o.danger?'danger':'brass')+'" data-action="'+o.action+'"'+dataAttrs(o.data)+'>'+esc(o.confirmLabel||"Confirm")+'</button></div>';
+  showSheet(b);
+}
+
+export function openCrewModal(id){
+  const c = id ? state.crew.find(x=>x.id===id) : null;
+  let b = '<div class="sheet-hd"><h3>'+(c?"Edit crew":"Add crew")+'</h3><button data-action="closeModal">×</button></div>';
+  b += '<div class="sheet-bd"><div class="field"><label>Name</label><input id="cw_name" value="'+esc(c?c.name:"")+'" placeholder="e.g. Maria"></div>';
+  b += '<div class="field"><label>Role</label><input id="cw_role" value="'+esc(c?(c.role||""):"Interior")+'" placeholder="e.g. Interior / Stewardess"></div></div>';
+  b += '<div class="sheet-ft"><button class="btn lite" data-action="closeModal">Cancel</button><button class="btn brass" data-action="saveCrew" data-id="'+(c?c.id:"")+'">Save</button></div>';
+  showSheet(b, "#cw_name");
+}
+
+export function saveCrew(id){
+  const name = document.getElementById("cw_name").value.trim();
+  const role = document.getElementById("cw_role").value.trim();
+  if(!name) return;
+  if(id){ const c = state.crew.find(x=>x.id===id); if(c){ c.name = name; c.role = role; } }
+  else { state.crew.push({id:uid("c"), name:name, role:role||"Interior"}); }
+  closeModal(); render();
+}
+
+export function closeModal(){
+  document.getElementById("modal").classList.add("hidden");
+  document.getElementById("sheet").innerHTML="";
+}
+
+export function addManualTask(){
+  openInputModal({title:"Add task", label:"Task description", placeholder:"e.g. Replace bathroom sealant", action:"doAddTask", saveLabel:"Add task"});
+}
+
+export function doAddTask(){
+  const title = document.getElementById("im_value").value.trim();
+  if(!title) return;
+  const yid = ui.yacht==="all" ? (state.yachts[0]&&state.yachts[0].id) : ui.yacht;
+  if(!yid) return;
+  state.tasks.push({id:uid("m"),sopId:null,yachtId:yid,date:ui.date,title:title,category:"Other",dur:0,assignee:null,status:"todo",note:"",completedAt:null});
+  closeModal(); render();
+}
+
+export function openTaskModal(id){
+  const t = findTask(id); if(!t) return;
+  let b = '<div class="sheet-hd"><h3>Edit task</h3><button data-action="closeModal">×</button></div><div class="sheet-bd">';
+  b += '<div class="field"><label>Task</label><input id="et_title" value="'+esc(t.title||"")+'"></div>';
+  b += '<div class="fieldrow">';
+  b += '<div class="field"><label>Yacht</label><select id="et_yacht">';
+  for(const y of state.yachts) b += '<option value="'+y.id+'"'+(t.yachtId===y.id?" selected":"")+'>'+esc(y.name)+'</option>';
+  b += '</select></div>';
+  b += '<div class="field"><label>Date</label><input type="date" id="et_date" value="'+esc(t.date||"")+'"></div>';
+  b += '</div>';
+  b += '<div class="field"><label>Assign to</label><select id="et_assign">'+crewOptions(t.assignee)+'</select></div>';
+  b += '<div class="field"><label>Note</label><textarea id="et_note" placeholder="Optional note">'+esc(t.note||"")+'</textarea></div>';
+  b += '</div><div class="sheet-ft"><button class="btn lite" data-action="closeModal">Cancel</button>';
+  b += '<button class="btn brass" data-action="doEditTask" data-id="'+t.id+'">Save</button></div>';
+  showSheet(b, "#et_title");
+}
+
+export function doEditTask(id){
+  const t = findTask(id); if(!t) return;
+  const title = document.getElementById("et_title").value.trim();
+  if(!title) return;
+  t.title = title;
+  t.yachtId = document.getElementById("et_yacht").value;
+  t.date = document.getElementById("et_date").value || t.date;
+  t.assignee = document.getElementById("et_assign").value || null;
+  t.note = document.getElementById("et_note").value.trim();
+  closeModal(); render();
+}

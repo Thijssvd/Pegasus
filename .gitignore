@@ -17,3 +17,6 @@ Thumbs.db
 /b5bf2e54cb654f7b/
 /.conda/
 environment.yml
+
+# Build output
+dist/

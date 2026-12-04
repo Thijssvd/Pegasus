@@ -1,26 +1,31 @@
 {
-  "name": "pegasus",
-  "version": "1.0.0",
-  "description": "Interior SOPs, schedules and delegation for yacht crew.",
-  "main": "index.js",
-  "scripts": {
-    "test": "vitest run",
-    "test:watch": "vitest"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Thijssvd/Pegasus.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "module",
-  "bugs": {
-    "url": "https://github.com/Thijssvd/Pegasus/issues"
-  },
-  "homepage": "https://github.com/Thijssvd/Pegasus#readme",
-  "devDependencies": {
-    "jsdom": "^31.0.1",
-    "vitest": "^5.1.2"
-  }
+    "name":  "pegasus",
+    "version":  "1.0.0",
+    "description":  "Interior SOPs, schedules and delegation for yacht crew.",
+    "scripts":  {
+                    "dev":  "vite",
+                    "build":  "vitest run \u0026\u0026 vite build",
+                    "preview":  "vite preview",
+                    "test":  "vitest run",
+                    "test:watch":  "vitest"
+                },
+    "repository":  {
+                       "type":  "git",
+                       "url":  "git+https://github.com/Thijssvd/Pegasus.git"
+                   },
+    "keywords":  [
+
+                 ],
+    "author":  "",
+    "license":  "ISC",
+    "type":  "module",
+    "bugs":  {
+                 "url":  "https://github.com/Thijssvd/Pegasus/issues"
+             },
+    "homepage":  "https://github.com/Thijssvd/Pegasus#readme",
+    "devDependencies":  {
+                            "jsdom":  "^31.0.1",
+                            "vite":  "^8.4.1",
+                            "vitest":  "^5.1.2"
+                        }
 }

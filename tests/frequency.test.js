@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { freqLabel, freqShort, isDue, parseYmd, addDays, mondayOf } from "../src/logic.js";
+import { freqLabel, freqShort, isDue } from "../src/lib/schedule.js";
+import { parseYmd, addDays, mondayOf } from "../src/lib/util.js";
 
 describe("frequency logic", () => {
   describe("freqLabel", () => {

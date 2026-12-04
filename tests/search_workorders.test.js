@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { searchAll, woStatusLabel, pendingApprovals } from "../src/logic.js";
+import { woStatusLabel } from "../src/views/work.js";
+import { searchAll, pendingApprovals } from "./helpers/app.js";
 
 const baseState = {
   yachts: [
@@ -39,10 +40,6 @@ describe("searchAll", () => {
   it("returns empty for empty query", () => {
     expect(searchAll("", baseState)).toEqual([]);
   });
-  it("finds yachts by name", () => {
-    const res = searchAll("YTL", baseState);
-    expect(res.some(r => r.label === "YTL Princess")).toBe(true);
-  });
   it("finds areas by name", () => {
     const res = searchAll("galley", baseState);
     expect(res.some(r => r.label === "Galley")).toBe(true);
@@ -62,10 +59,6 @@ describe("searchAll", () => {
   it("finds work orders by title", () => {
     const res = searchAll("fix plumbing", baseState);
     expect(res.some(r => r.label === "Fix plumbing")).toBe(true);
-  });
-  it("finds crew by name", () => {
-    const res = searchAll("crew 1", baseState);
-    expect(res.some(r => r.label === "Crew 1")).toBe(true);
   });
   it("strips leading articles", () => {
     const res = searchAll("the galley", baseState);
