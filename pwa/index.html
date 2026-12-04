@@ -70,7 +70,7 @@
     --font-mono:"SF Mono","Fira Mono",Menlo,monospace;
 
     /* Type scale */
-    --text-xs:11px;   --text-sm:13px;  --text-base:15px;  --text-md:16px;
+    --text-xs:11px;   --text-sm:13px;  --text-base:16px;  --text-md:16px;
     --text-lg:18px;   --text-xl:20px;  --text-2xl:24px;   --text-3xl:30px;
     --text-4xl:36px;
 
@@ -85,6 +85,10 @@
     --header-h:64px;
     --tabs-h:48px;
     --fab-size:56px;
+
+    /* Legacy aliases still used by inline styles in JS-rendered markup */
+    --muted:var(--ink-muted); --ink2:var(--ink-muted); --line2:var(--line-strong);
+    --gray-bg:var(--paper-alt); --navy3:var(--navy-muted); --font:var(--font-sans);
   }
 
   /* Reduced motion */
@@ -95,7 +99,7 @@
   *,*::before,*::after{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scroll-behavior:smooth}
   body{margin:0;font-family:var(--font-sans);background:var(--paper);color:var(--ink-strong);line-height:var(--leading-normal);font-size:var(--text-base);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-  img,svg,video,iframe{max-width:100%;height:auto;display:block}
+  img,svg,video,iframe{max-width:100%;height:auto}
   button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
   select,input,textarea{font-family:inherit;color:var(--ink-strong);-webkit-tap-highlight-color:transparent}
   a{color:var(--navy);text-decoration:none}
@@ -116,7 +120,7 @@
   /* Utility classes */
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
-  header.app{background:var(--navy-deep);color:#fff;padding:var(--space-3) 0;border-bottom:2px solid var(--brass);position:sticky;top:0;z-index:30;box-shadow:var(--shadow-sm)}
+  header.app{background:var(--navy-deep);color:#fff;padding:var(--space-3) 0;border-bottom:2px solid var(--brass);box-shadow:var(--shadow-sm)}
   .brandrow{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap}
   .brand{font-family:var(--font-serif);font-size:var(--text-xl);font-weight:500;letter-spacing:.2px;line-height:1.1}
   .brand span{display:block;font-family:var(--font-sans);font-size:var(--text-xs);letter-spacing:.15em;text-transform:uppercase;color:var(--brass-bright);margin-top:var(--space-1);font-weight:600}
@@ -136,7 +140,7 @@
   .ychip.active .dot{background:var(--navy-deep)}
   .ychip:not(.active):hover{border-color:var(--brass-muted);background:rgba(255,255,255,.06);color:var(--ink-muted)}
 
-  nav.tabs{position:sticky;top:var(--header-h);z-index:20;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:var(--shadow-xs)}
+  nav.tabs{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:var(--shadow-xs)}
   nav.tabs .wrap{display:flex;gap:var(--space-1);overflow-x:auto;padding:var(--space-1) 0;scrollbar-width:none;scroll-snap-type:x mandatory}
   nav.tabs::-webkit-scrollbar{display:none}
   .tab{background:none;border:none;padding:var(--space-2) var(--space-4);font-size:var(--text-sm);font-weight:600;color:var(--ink-muted);white-space:nowrap;scroll-snap-align:start;border-radius:var(--radius-sm);margin:0 var(--space-1);transition:all var(--fast) var(--ease);position:relative}
@@ -331,9 +335,15 @@
   .photo:hover{box-shadow:var(--shadow-md);transform:scale(1.01)}
   .photo img{width:100%;height:100%;object-fit:cover;display:block;background:var(--paper-alt);transition:transform var(--slow) var(--ease)}
   .photo:hover img{transform:scale(1.03)}
-  .photodel{position:absolute;top:var(--space-2);right:var(--space-2);width:36px;height:36px;border-radius:50%;border:none;background:rgba(8,18,26,.75);color:#fff;font-size:var(--text-lg);line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity var(--fast) var(--ease);backdrop-filter:blur(4px)}
-  .photo:hover .photodel{opacity:1}
-  .photodel:focus{opacity:1}
+  .photodel{position:absolute;top:var(--space-2);right:var(--space-2);width:36px;height:36px;border-radius:50%;border:none;background:rgba(8,18,26,.75);color:#fff;font-size:var(--text-lg);line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity var(--fast) var(--ease);backdrop-filter:blur(4px)}
+  @media(hover:hover){.photodel{opacity:0}.photo:hover .photodel,.photodel:focus-visible{opacity:1}}
+
+  /* Touch devices: no sticky hover lift, give tap feedback instead */
+  @media(hover:none){
+    .btn:hover,.stat:hover,.sop:hover,.wcard:hover,.areacard:hover,.photo:hover,.fab:hover{transform:none}
+    .photo:hover img{transform:none}
+  }
+  .btn:active,.mini:active,.stbtn:active,.ychip:active,.tab:active,.areacard:active,.wcard:active{opacity:.85}
 
   .fab{position:fixed;right:var(--space-4);bottom:var(--space-4);z-index:40;background:var(--navy);color:#fff;border:none;border-radius:var(--radius-full);padding:0 var(--space-5);font-size:var(--text-sm);font-weight:600;box-shadow:var(--shadow-lg);min-height:var(--fab-size);display:flex;align-items:center;gap:var(--space-2);transition:all var(--fast) var(--ease)}
   .fab:hover{background:var(--navy-muted);transform:translateY(-2px);box-shadow:0 12px 40px rgba(8,18,26,.25)}
@@ -460,7 +470,6 @@
     .ysec{padding:0 var(--space-1)}
     .task{padding:var(--space-3)}
     .tmeta{font-size:var(--text-xs)}
-  }
     .sheet-ft .btn{flex:1 1 100%}
     .modal{padding:12px;align-items:flex-start}
     .daycol{min-height:auto}
@@ -480,7 +489,7 @@
   }
 
   @media print{
-    header.app,nav.tabs,.toolbar .btn,.toolbar .seg,.toolbar .dateinput,.ghost{display:none!important}
+    header.app,nav.tabs,.toolbar .btn,.toolbar .seg,.toolbar .dateinput,.ghost,.fab,.chatpanel{display:none!important}
     body{background:#fff}
     main{padding:0}
     .card,.task,.daycol,.sop,.stat{box-shadow:none}
@@ -1207,7 +1216,7 @@ function viewOverview(){
   });
 
   let h = '<div class="toolbar"><h2>Overview</h2>';
-  h += '<div class="toolbar-row"><span class="tag">All 3 yachts · this week</span></div>';
+  h += '<div class="toolbar-row"><span class="tag">'+(state.yachts.length===1?"1 yacht":"All "+state.yachts.length+" yachts")+' · this week</span></div>';
 
   const pct = (a,b)=> b?Math.round(a/b*100):0;
   h += '<div class="stats">';
@@ -2263,7 +2272,7 @@ function viewSettings(){
   h += '<div class="lrow"><div class="grow"><div class="nm">Backup / share</div><div class="rl">'+esc(backupText)+'</div></div><button class="mini" data-action="export">Export JSON</button><button class="mini" data-action="import">Import</button></div>';
   h += '<div class="lrow"><div class="grow"><div class="nm">Reset to demo data</div><div class="rl">Clears everything and restores the starter SOP library</div></div><button class="mini" data-action="reset" style="color:#b5483d">Reset</button></div>';
   h += '</div>';
-  h += '<p style="font-size:12px;color:var(--muted);margin-top:14px">Data is stored on this device only. This version does not sync between devices yet — use Export/Import to move data. Install the app on each phone from the App section above.</p>';
+  h += '<p style="font-size:12px;color:var(--muted);margin-top:14px">When signed in, data syncs to the cloud; otherwise it stays on this device only. Photos are stored on this device only for now. Install the app on each phone from the App section above.</p>';
   return h;
 }
 
@@ -2556,7 +2565,8 @@ document.addEventListener("click",e=>{
   else if(a==="woDelete"){ openConfirmModal({title:"Delete work order", message:"Delete this work order? This cannot be undone.", action:"doWoDelete", data:{id:el.dataset.id}, danger:true, confirmLabel:"Delete"}); }
   else if(a==="doWoDelete"){ state.workOrders = state.workOrders.filter(x=>x.id!==el.dataset.id); closeModal(); render(); }
   else if(a==="woPhoto"){ ui.woPhoto = {id:el.dataset.id, kind:el.dataset.kind}; const inp = document.getElementById("woPhotoInput"); if(inp){ inp.value = ""; inp.click(); } }
-  else if(a==="woDelPhoto"){ const w = state.workOrders.find(x=>x.id===el.dataset.id); if(w){ w.photos = (w.photos||[]).filter(p=>p.id!==el.dataset.photo); ImageDB.del(el.dataset.photo).catch(function(){}); } render(); }
+  else if(a==="woDelPhoto"){ openConfirmModal({title:"Remove photo", message:"Remove this photo? This cannot be undone.", action:"doWoDelPhoto", data:{id:el.dataset.id, photo:el.dataset.photo}, danger:true, confirmLabel:"Remove"}); }
+  else if(a==="doWoDelPhoto"){ closeModal(); const w = state.workOrders.find(x=>x.id===el.dataset.id); if(w){ w.photos = (w.photos||[]).filter(p=>p.id!==el.dataset.photo); ImageDB.del(el.dataset.photo).catch(function(){}); } render(); }
   else if(a==="toggleSignedOff"){ ui.showSignedOff = !ui.showSignedOff; render(); }
   else if(a==="approveTask"){ const t = findTask(el.dataset.id); if(t){ t.approvalStatus = "approved"; t.approvedAt = Date.now(); } render(); }
   else if(a==="rejectTask"){ const t = findTask(el.dataset.id); if(t){ t.approvalStatus = "rejected"; t.status = "doing"; t.completedAt = null; } render(); }
@@ -2597,7 +2607,8 @@ document.addEventListener("click",e=>{
   else if(a==="closeArea"){ ui.areaId = null; render(); }
   else if(a==="newSopForArea"){ openSopModal(null, {areaId: el.dataset.area}); }
   else if(a==="pickPhoto"){ const inp = document.getElementById("areaPhotoInput"); if(inp){ inp.value = ""; inp.click(); } }
-  else if(a==="delPhoto"){ const ar = state.areas.find(x=>x.id===el.dataset.area); if(ar){ ar.photos = (ar.photos||[]).filter(p=>p.id!==el.dataset.photo); ImageDB.del(el.dataset.photo).catch(()=>{}); render(); } }
+  else if(a==="delPhoto"){ openConfirmModal({title:"Remove photo", message:"Remove this setup photo? This cannot be undone.", action:"doDelPhoto", data:{area:el.dataset.area, photo:el.dataset.photo}, danger:true, confirmLabel:"Remove"}); }
+  else if(a==="doDelPhoto"){ closeModal(); const ar = state.areas.find(x=>x.id===el.dataset.area); if(ar){ ar.photos = (ar.photos||[]).filter(p=>p.id!==el.dataset.photo); ImageDB.del(el.dataset.photo).catch(()=>{}); render(); } }
   else if(a==="addArea"){ openAreaModal(null, el.dataset.yacht); }
   else if(a==="editArea"){ openAreaModal(el.dataset.id); }
   else if(a==="saveArea"){ saveArea(el.dataset.id||null); }
