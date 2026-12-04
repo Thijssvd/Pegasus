@@ -120,7 +120,7 @@ I loaded each version in a headless browser (jsdom) and clicked through every ta
 - Deleting a crew member leaves their name in the watch roster as "Unassigned".
 
 ### Security and privacy
-- The Supabase key in the code is the *publishable* key, which is fine **only if row-level security is enabled on `app_state`**. There is **no database schema or policy in the repo**, so this can't be checked from the code. Please confirm in the Supabase dashboard.
+- The Supabase key in the code is the *publishable* key. **Checked 2026-12-04:** row-level security is enabled on `app_state`, and the policies only let a user read or update their own row, so this is safe. The schema itself is still not in the repo (that is fixed in roadmap step 3).
 - Login tokens and the Gemini key are kept in `localStorage`, which is readable by any script on the page. User text is escaped carefully everywhere (`esc()`), which reduces that risk.
 - The Gemini key is sent as a URL parameter. Every assistant request sends fleet, crew and task details to Google.
 
