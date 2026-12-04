@@ -9,3 +9,11 @@ Thumbs.db
 
 # Local Netlify folder
 .netlify
+
+# Accidental nested clone of this repo
+/Pegasus/
+
+# Local Python/conda environments (Anaconda Desktop)
+/b5bf2e54cb654f7b/
+/.conda/
+environment.yml
