@@ -173,3 +173,21 @@ Inventory (counts, minimum levels, shopping list, spend per boat) · laundry · 
 4. Automatic emails: a PDF attachment, or the report in the email with a link? (default: report in the email, with a "Save as PDF" link; real attachments can be added later).
 5. Do the starter SOPs and turnover checklist items match your standards? (default: I seed sensible ones and you edit them in the app).
 6. App name and look: keep "Pegasus" and the navy/brass style? (default: yes).
+---
+
+## Progress (updated 2026-12-04)
+| # | Item | Status |
+|---|---|---|
+| 1 | Repair and clean-up | Done |
+| 2 | Restructure (Vite, modules) | Done |
+| 3 | Database + security rules + demo fleet | Done |
+| 4 | Logins and users | Done |
+| 5 | Screens on the shared database, live updates, role-aware UI | Done; follow-ups below |
+| 6–13 | | Not started |
+
+**Step 5 follow-ups (small):**
+- Unit tests for `src/lib/mappers.js` and `src/lib/ids.js`, and for the cloud save logic (only changed columns are sent; a refused save triggers a reload).
+- Search, Week and Overview still assume the loaded task window (±6 weeks around today, extended when browsing). Reports (step 12) need server-side queries instead.
+- Viewers don't see guest-sensitive data yet because none exists. Recheck when guest profiles are added.
+- The AI assistant code still writes to the old in-memory shapes. Review it before re-enabling.
+- Remove the legacy local "development mode" data paths once the demo project covers every test need.
