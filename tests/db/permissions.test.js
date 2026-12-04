@@ -193,3 +193,44 @@ describe("data integrity", () => {
     expect(b.public).toBe(false);
   });
 });
+describe("users & access", () => {
+  it("only a manager can list users with login status", async () => {
+    const rows = await as("manager", async (q) => (await q("select * from public.admin_list_users()")).rows);
+    expect(rows.length).toBeGreaterThanOrEqual(6);
+    expect(rows.find((r) => r.id === ids.crew)).toMatchObject({ role: "crew", active: true, joined: true });
+    for (const who of ["crew", "viewer", "inactive"]) {
+      await expect(as(who, (q) => q("select * from public.admin_list_users()"))).rejects.toThrow(/Only a manager/);
+    }
+    await expect(as("anon", (q) => q("select * from public.admin_list_users()"))).rejects.toThrow(/permission denied/);
+  });
+  it("profiles carry the login email", async () => {
+    const r = await pick("select email from public.profiles where id = $1", [ids.crew]);
+    expect(r.email).toBe("pegasus.sophie@example.com");
+  });
+  it("crew cannot change their email on the profile", async () => {
+    await expect(as("crew", (q) => q("update public.profiles set email = 'x@example.com' where id = $1", [ids.crew]))).rejects.toThrow(DENIED);
+  });
+  it("the last active manager cannot be demoted, deactivated or deleted", async () => {
+    await expect(as("admin", async (q) => {
+      await q("update public.profiles set active = false where role = 'manager' and id <> $1", [ids.manager]);
+      await q("update public.profiles set role = 'crew' where id = $1", [ids.manager]);
+    })).rejects.toThrow(/at least one active manager/);
+    await expect(as("admin", async (q) => {
+      await q("update public.profiles set active = false where role = 'manager' and id <> $1", [ids.manager]);
+      await q("update public.profiles set active = false where id = $1", [ids.manager]);
+    })).rejects.toThrow(/at least one active manager/);
+    await expect(as("admin", async (q) => {
+      await q("update public.profiles set active = false where role = 'manager' and id <> $1", [ids.manager]);
+      await q("delete from public.profiles where id = $1", [ids.manager]);
+    })).rejects.toThrow(/at least one active manager/);
+  });
+  it("a manager can deactivate another person, who then sees nothing", async () => {
+    const n = await as("admin", async (q) => {
+      await q("update public.profiles set active = false where id = $1", [ids.crew]);
+      await q("set local role authenticated");
+      await q("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: ids.crew, role: "authenticated" })]);
+      return Number((await q("select count(*) from public.tasks")).rows[0].count);
+    });
+    expect(n).toBe(0);
+  });
+});

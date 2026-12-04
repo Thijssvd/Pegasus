@@ -5,7 +5,7 @@ import { ImageDB, addAreaPhoto } from "./photos.js";
 import { digestText, startReadiness } from "./readiness.js";
 import { render } from "./render.js";
 import { findTask, save, setState, setUi, state, ui, yachtById } from "./store.js";
-import { doAuthOffline, doAuthSignIn, doAuthSignOut, doAuthSignUp, showAuthGate } from "./sync.js";
+import { handleAccountChange, handleAccountClick } from "./accountEvents.js";
 import { ensureWeek, reconcileYacht } from "./tasks.js";
 import { addManualTask, closeModal, doAddTask, doEditTask, openConfirmModal, openCrewModal, openInputModal, openTaskModal, saveCrew } from "./ui/modals.js";
 import { openSearch, renderSearchResults } from "./ui/search.js";
@@ -59,6 +59,7 @@ export function initEvents(){
     const el = e.target.closest("[data-action]");
     if(!el) return;
     const a = el.dataset.action;
+    if(handleAccountClick(a, el)) return;
     if(a==="tab"){ ui.tab = el.dataset.tab; document.body.classList.remove("navopen"); try{history.replaceState(null,"","#"+ui.tab);}catch(_){} render(); }
     else if(a==="setYacht"){ ui.yacht = el.dataset.yacht; ui.areaId = null; render(); }
     else if(a==="toggleNav"){ document.body.classList.toggle("navopen"); }
@@ -162,11 +163,6 @@ export function initEvents(){
     }
     else if(a==="toggleChat"){ toggleChat(); }
     else if(a==="openAssistant"){ if(document.getElementById("chatPanel").classList.contains("hidden")) toggleChat(); }
-    else if(a==="authOpen"){ showAuthGate(); }
-    else if(a==="authSignIn"){ doAuthSignIn(); }
-    else if(a==="authSignUp"){ doAuthSignUp(); }
-    else if(a==="authOffline"){ doAuthOffline(); }
-    else if(a==="authSignOut"){ doAuthSignOut(); }
     else if(a==="sendChat"){ sendChat(); }
     else if(a==="chatVoice"){ startVoice(); }
     else if(a==="chatAttach"){ const inp = document.getElementById("chatFileInput"); if(inp){ inp.value = ""; inp.click(); } }
@@ -215,6 +211,7 @@ export function initEvents(){
     const el = e.target.closest("[data-action]");
     if(el){
       const a = el.dataset.action;
+      if(handleAccountChange(a, el)) return;
       if(a==="assign"){ const t=findTask(el.dataset.id); if(t){ t.assignee = el.value||null; render(); } return; }
       if(a==="setWatch"){ const dt = el.dataset.date; const rd = el.dataset.round || "AM"; setWatch(dt, rd, el.value||""); render(); return; }
       if(a==="setStatus"){ const y = yachtById(el.dataset.id); if(y){ y.status = el.value; if(el.value==="in-guests") startReadiness(y.id); reconcileYacht(y.id); } render(); return; }

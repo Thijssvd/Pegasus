@@ -2,6 +2,32 @@
 
 All notable changes to Pegasus. Newest first.
 
+## 2026-12-04 — Step 4: logins and users
+### Added
+- **Sign-in is now required.** Nothing in the app is visible until you sign in. Public "Create account" and "Continue offline" are gone.
+- **Invite people** (Crew & Settings → Users & access, manager only): enter a name, email and role (Manager / Crew / Viewer). You get a one-time link, valid for 24 hours, with **Copy / WhatsApp / Email** buttons. The person opens it, enters their name and chooses a password.
+- **Users & access list:** everyone with their role and status (Active · last sign-in / Invited / Deactivated).
+  - Change roles.
+  - Deactivate or reactivate people. Deactivated people see "Account not active" and no data.
+  - Create a **Login link** for anyone who forgot their password.
+- **Your account:** edit your name, change your password, sign out. Your name now appears at the top right.
+- **Clear messages** for a wrong password, a too-short password and expired or already-used links.
+- The database never allows the **last active manager** to be demoted, deactivated or deleted.
+- **Server function `admin-users`** on Supabase: checks the caller is a manager before creating invites or links. The secret key stays on the server.
+- **Sign-in settings:** sign-up off, minimum password 8 characters, links valid 24 hours, the live address and local development addresses allowed.
+- **Tests:**
+  - 20 unit tests: links, messages, password rules, user status.
+  - 5 sign-in screen tests.
+  - 9 database and server-function tests.
+  - A real-browser end-to-end test of the whole invite flow (`npm run test:e2e`).
+
+### Changed
+- **Cloud sync** now uses the official Supabase library, which refreshes sign-ins automatically.
+- **Signing out** removes the app data from that device, so the next person on a shared phone doesn't see it.
+- **The AI assistant is hidden** for now, as agreed in the requirements. Its code is kept.
+
+### Known limitation (fixed in step 5)
+- Each account still keeps its own copy of the task data, so crew don't yet see the manager's tasks. Roles are enforced in the database but not yet in the screens.
 ## 2026-12-04 — Step 3: database foundation
 The app doesn't use the new database yet; that happens in step 5.
 

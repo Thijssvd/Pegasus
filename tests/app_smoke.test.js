@@ -31,14 +31,18 @@ describe("app smoke test", () => {
     const html = readFileSync(resolve(ROOT, "index.html"), "utf8");
     document.body.innerHTML = /<body[^>]*>([\s\S]*)<\/body>/.exec(html)[1].replace(/<script[\s\S]*?<\/script>/g, "");
     localStorage.clear();
-    localStorage.setItem("pegasus_auth_dismissed", "1");
+    localStorage.setItem("pegasus_dev_local", "1"); // local development mode: no account needed
     window.alert = () => {};
     window.addEventListener("error", (e) => errors.push(e.message));
     await import("../src/main.js");
+    // Auth start-up is asynchronous; wait until the app has rendered.
+    for (let i = 0; i < 100 && !document.getElementById("view").textContent.trim(); i++) await new Promise((r) => setTimeout(r, 20));
   });
 
   it("starts without errors and seeds demo data", () => {
     expect(errors).toEqual([]);
+    expect(document.getElementById("authGate").classList.contains("hidden")).toBe(true);
+    expect(document.body.classList.contains("gated")).toBe(false);
     const state = JSON.parse(localStorage.getItem("pegasus_interior_ops_v1"));
     expect(state.yachts.length).toBeGreaterThan(0);
     expect(state.sops.length).toBeGreaterThan(0);

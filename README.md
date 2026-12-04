@@ -28,6 +28,8 @@ Other commands:
 | `npm run build` | Runs the tests, then builds the production files into `dist/` |
 | `npm run preview` | Serves the built `dist/` locally, the same way Netlify does |
 | `npm run test:db` | Database permission tests against the demo project (needs `.env.local`) |
+| `npm run test:e2e` | Real-browser test of sign-in and invites (needs `npm run dev` running) |
+| `npm run supabase:deploy` | Deploy server functions (`supabase/functions/`) |
 | `npm run db:migrate` / `db:seed` / `db:status` | Database changes and demo data; see [docs/DATABASE.md](docs/DATABASE.md) |
 
 ## Project layout
@@ -38,7 +40,10 @@ src/main.js           start-up: loads data, renders, starts sync
 src/styles.css        all styling
 src/constants.js      settings and fixed lists
 src/store.js          app data (state) + saving to the device
-src/sync.js           Supabase sign-in and cloud sync
+src/auth.js           sign-in screens, invite / reset links
+src/users.js          Users & access (manager): invite, roles, deactivate
+src/sync.js           temporary cloud copy of the app data (until step 5)
+src/supabase.js       connection to Supabase
 src/tasks.js          turns SOPs into tasks per day, task cards
 src/readiness.js      guest readiness checklist + daily digest
 src/photos.js         photo storage on the device
@@ -59,6 +64,10 @@ docs/                 planning documents
 ## Deploying
 
 Netlify deploys automatically from the `main` branch on GitHub (see `netlify.toml`). It runs `npm run build`, so **if a test fails, nothing is deployed**. Each build stamps a new version into the service worker, so installed apps update by themselves.
+
+## Signing in
+
+Everyone needs an account; there is no public sign-up. The manager invites people from **Crew & Settings → Users & access**, and gets a one-time link to send by WhatsApp or email. In development (`npm run dev`) the sign-in screen also has **Continue without account**, which runs the app with local demo data. That option doesn't exist in the live app.
 
 ## Secrets
 

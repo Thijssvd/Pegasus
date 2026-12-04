@@ -9,6 +9,7 @@ npm test             # run all tests once
 npm run test:watch   # re-run tests as you edit
 npm run build        # run the tests, then build dist/. Deploys use this, so failing tests block a deploy.
 npm run test:db      # database security tests against the demo Supabase project (needs .env.local)
+npm run test:e2e     # real-browser test of sign-in, invites and access (needs .env.local and `npm run dev` running)
 ```
 
 ## What is tested
@@ -39,3 +40,13 @@ These tests connect to the **demo** Supabase project:
 - **`api.test.js`** signs in through the real Supabase API with the app's public key.
 
 They are not part of `npm test`, because Netlify and CI don't have the database password. Run `npm run test:db` after every database change.
+## Browser end-to-end test (`tests/e2e/auth.e2e.cjs`)
+
+This test uses Playwright to drive real Chromium windows (phone- and laptop-sized) against the dev server and the demo project. It goes through:
+1. The sign-in screen, including a wrong password.
+2. The manager signing in and creating an invite.
+3. The invitee opening the link, choosing a password (a too-short one is rejected), seeing the crew view without Users & access, signing out and back in.
+4. The manager deactivating them, after which they see "Account not active".
+5. Reusing the invite link, which shows a clear "expired" message.
+
+The test deletes the test account it created, and saves screenshots to `tests/e2e/output/`.

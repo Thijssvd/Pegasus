@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Pegasus">
   <meta name="format-detection" content="telephone=no">
 </head>
-<body>
+<body class="gated">
 <header class="app">
   <div class="wrap">
     <div class="brandrow">
@@ -25,6 +25,7 @@
         <label class="crewsel">Crew <select id="crewFilter"></select></label>
         <button class="ghost" data-action="openSearch">Search</button>
         <button class="ghost" data-action="print">Print</button>
+        <button class="ghost userchip hidden" id="userChip" data-action="openAccount" title="Your account"></button>
       </div>
     </div>
     <div class="yachtbar" id="yachtbar"></div>
@@ -39,30 +40,21 @@
     <button class="tab" data-action="tab" data-tab="areas">Areas</button>
     <button class="tab" data-action="tab" data-tab="sops">SOPs</button>
     <button class="tab" data-action="tab" data-tab="overview">Overview</button>
-    <button class="tab" data-action="openAssistant" data-tab="assistant">Assistant</button>
+    <!-- AI assistant hidden for now (see docs/REQUIREMENTS.md §10). Code kept in src/assistant.js. -->
     <button class="tab" data-action="tab" data-tab="settings">Crew &amp; Settings</button>
   </div>
 </nav>
 <main><div class="wrap" id="view"></div></main>
 <div class="modal hidden" id="modal"><div class="sheet" id="sheet"></div></div>
 
-<div class="authgate hidden" id="authGate">
-  <div class="authcard">
+<div class="authgate" id="authGate">
+  <div class="authcard" id="authCard" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <div class="brand">Pegasus<span>Interior Ops</span></div>
-    <h3>Sign in to sync</h3>
-    <p style="font-size:13px;color:var(--muted);margin:0 0 12px">Use the same account on your laptop and phone. Without signing in, this device stays separate.</p>
-    <div class="field"><label>Email</label><input id="authEmail" type="email" autocomplete="username" placeholder="you@example.com"></div>
-    <div class="field"><label>Password</label><input id="authPass" type="password" autocomplete="current-password" placeholder="Password"></div>
-    <div id="authMsg" style="font-size:12px;color:var(--red);min-height:16px"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-      <button class="btn brass" data-action="authSignIn">Sign in</button>
-      <button class="btn lite" data-action="authSignUp">Create account</button>
-      <button class="btn lite" data-action="authOffline">Continue offline</button>
-    </div>
+    <p class="authsub" id="authTitle">Opening Pegasus…</p>
   </div>
 </div>
 
-<button class="fab" data-action="toggleChat" title="Open the AI assistant">Ask AI assistant</button>
+<button class="fab hidden" data-action="toggleChat" title="Open the AI assistant">Ask AI assistant</button>
 <div class="chatpanel hidden" id="chatPanel">
   <div class="chat-hd"><div><b>Ops assistant</b><div class="chat-sub" id="chatSub">Built-in offline. Ask, add tasks, log findings.</div></div><button data-action="toggleChat" title="Close">×</button></div>
   <div class="chat-messages" id="chatMessages"></div>

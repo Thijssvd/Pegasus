@@ -19,6 +19,9 @@ SUPABASE_DB_USER=postgres.<project-ref>
 SUPABASE_DB_PASSWORD=...
 PEGASUS_ENV=demo               # seeding refuses to run unless this says demo
 DEMO_PASSWORD=...              # password for all demo logins
+SUPABASE_ACCESS_TOKEN=sbp_...  # personal token: deploy functions, change auth settings
+SUPABASE_PROJECT_REF=...
+APP_URL=https://pegasus-interior.netlify.app
 ```
 
 ## Commands
@@ -28,6 +31,8 @@ DEMO_PASSWORD=...              # password for all demo logins
 | `npm run db:migrate` | Applies new files from `supabase/migrations/` in order. Each runs in a transaction, so a failing migration changes nothing |
 | `npm run db:seed` | **Demo only.** Wipes the app data and loads the demo fleet (logins are kept) |
 | `npm run test:db` | Permission and integrity tests against the demo project. Every test is rolled back, so the data is never changed |
+| `npm run supabase:deploy` | Deploys the server functions in `supabase/functions/` |
+| `npm run supabase:configure` | Applies the sign-in settings (app address, allowed redirects, sign-up off, minimum 8-character passwords, 24-hour links) and function secrets |
 
 **Rules for changes:** never edit a migration that has already been applied; add a new numbered file instead. Apply it to demo, run `npm run test:db`, and only then apply it to production.
 
@@ -74,9 +79,13 @@ DEMO_PASSWORD=...              # password for all demo logins
 | Profiles | edit anyone, change roles, activate | read; rename self only | read | own profile only |
 | Audit log | read | — | — | — |
 
-**New logins:**
-- A new login starts **inactive** and sees nothing until the manager activates it.
-- When the manager invites someone through the app (roadmap step 4), the role is set by the server.
+## Logins and invites
+- **Public sign-up is off.** The only way in is an invite from a manager.
+- **Inviting someone:** Crew & Settings → Users & access → Invite person. The server function `admin-users` creates the account with the chosen role and returns a **one-time link, valid for 24 hours**. The manager sends it by WhatsApp or email, and the person opens it and chooses a password.
+- **No emails are sent by the app yet:** Supabase's built-in mail only reaches the project team. Proper email arrives with notifications (roadmap step 11).
+- **Forgotten password:** the manager clicks **Login link** on that person's row and sends it the same way.
+- **Last manager is protected:** the database never allows the last active manager to be demoted, deactivated or deleted.
+- **Switched-off accounts:** a deactivated person can still sign in but sees an "Account not active" screen and no data.
 - Users can't give themselves a role.
 
 ## Demo logins
