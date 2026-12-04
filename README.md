@@ -27,6 +27,8 @@ Other commands:
 | `npm test` | Runs all automated tests |
 | `npm run build` | Runs the tests, then builds the production files into `dist/` |
 | `npm run preview` | Serves the built `dist/` locally, the same way Netlify does |
+| `npm run test:db` | Database permission tests against the demo project (needs `.env.local`) |
+| `npm run db:migrate` / `db:seed` / `db:status` | Database changes and demo data; see [docs/DATABASE.md](docs/DATABASE.md) |
 
 ## Project layout
 
@@ -48,7 +50,9 @@ src/ui/*.js           dialogs and search
 src/lib/*.js          pure helpers (dates, schedule rules); no screen code
 src/data/seed.js      demo data and data upgrades
 public/               copied as-is: service worker, manifest, icons
-tests/                automated tests (see TESTING.md)
+supabase/migrations/  database structure and security rules (SQL)
+scripts/              database tools (migrate, seed demo fleet)
+tests/                automated tests (see TESTING.md); tests/db = database permission tests
 docs/                 planning documents
 ```
 

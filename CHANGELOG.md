@@ -2,6 +2,23 @@
 
 All notable changes to Pegasus. Newest first.
 
+## 2026-12-04 — Step 3: database foundation
+The app doesn't use the new database yet; that happens in step 5.
+
+### Added
+- **Database structure** (`supabase/migrations/`): 17 tables covering yachts, areas, SOPs, tasks, task comments, trips, checklist templates and runs, findings, work orders, contacts, photos, leave, push subscriptions, settings and an audit log.
+- **Security rules in the database** for three roles: manager (everything), crew (do the work), viewer (read-only dashboard). New logins start inactive. Crew can't sign off, can't change roles and can't edit setup.
+- **Built-in integrity rules:**
+  - an area must be on the same yacht as the record using it
+  - the generator can't create duplicate SOP tasks
+  - trips can't end before they start
+  - completing a sign-off task queues it for the manager automatically
+- **Audit log:** every change records who made it, when, and what changed.
+- **Private photo storage** bucket, 10 MB per file, images only.
+- **`npm run db:migrate` / `db:status` / `db:seed`** (`scripts/db.mjs`). Migrations run in transactions and are tracked.
+- **Demo fleet** (`scripts/seed-demo.mjs`): 4 fictional yachts (Aurora, Sea Breeze, Wanderer, Blue Horizon) with 39 areas, the 26 starter SOPs plus a daily walkthrough, 4 trips, 3 turnover checklists, tasks (including overdue, flagged and awaiting sign-off), comments, findings, work orders and leave. There are 6 demo logins covering every role.
+- **42 database tests** (`npm run test:db`) that act as each role and prove what each can and can't do. I checked that the tests catch a deliberately broken rule.
+- `docs/DATABASE.md`.
 ## 2026-12-04 — Step 2: restructure (no change in behaviour)
 ### Changed
 - The 2,700-line `pwa/index.html` is split into an `index.html` page shell, a stylesheet and **23 small JavaScript modules** in `src/`, grouped by purpose (one file per tab, plus data, sync, tasks and helpers).
