@@ -43,7 +43,7 @@ export function viewSettings(){
     const sopN = state.sops.filter(s=>s.yachtId===y.id||s.yachtId==="all").length;
     const tripNow = tripOnDate(state.trips, y.id, todayDs);
     h += '<div class="lrow"><span class="swatch" style="background:'+y.color+'"></span><div class="grow"><div class="nm">'+esc(y.name)+'</div><div class="rl">'+esc(statusLabel(y.status))+' · '+sopN+' SOPs'+(tripNow?' · guests aboard: '+esc(tripNow.title||tripTypeLabel(tripNow.type)):'')+'</div></div>';
-    h += '<select data-action="setStatus" data-id="'+y.id+'" aria-label="Status of '+esc(y.name)+'" style="border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:12px;background:#fff">';
+    h += '<select class="select-inline" data-action="setStatus" data-id="'+y.id+'" aria-label="Status of '+esc(y.name)+'">';
     const sel = baseAppStatus(y);
     for(const [v,l] of YACHT_STATUSES) h += '<option value="'+v+'"'+(sel===v?" selected":"")+'>'+esc(l)+'</option>';
     h += '</select>';
@@ -62,15 +62,15 @@ export function viewSettings(){
     const ai = aiSettings();
     h += '<div class="sectitle">AI assistant</div><div class="list" style="margin-bottom:20px">';
     h += '<div class="lrow"><div class="grow"><div class="nm">Model</div><div class="rl">Built-in works offline; Gemini needs a key</div></div>';
-    h += '<select data-action="setAiProvider" style="border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:12px;background:#fff">';
+    h += '<select class="select-inline" data-action="setAiProvider">';
     h += '<option value="mock"'+(ai.provider==="mock"?" selected":"")+'>Built-in (offline)</option>';
     h += '<option value="gemini"'+(ai.provider==="gemini"?" selected":"")+'>Google Gemini</option>';
     h += '<option value="openai"'+(ai.provider==="openai"?" selected":"")+'>OpenAI (not connected)</option>';
     h += '</select></div>';
     h += '<div class="lrow"><div class="grow"><div class="nm">Gemini API key</div><div class="rl">Stored on this device only, not in backups</div></div>';
-    h += '<input type="password" id="aiKeyInput" value="'+esc(aiKey())+'" placeholder="AIza..." style="max-width:160px;border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:12px"></div>';
+    h += '<input class="input-inline" type="password" id="aiKeyInput" value="'+esc(aiKey())+'" placeholder="AIza..."></div>';
     h += '<div class="lrow"><div class="grow"><div class="nm">Gemini model</div><div class="rl">Default: gemini-3.5-flash-lite</div></div>';
-    h += '<input id="aiModelInput" value="'+esc(ai.model||"gemini-3.5-flash-lite")+'" placeholder="gemini-3.5-flash-lite" style="max-width:180px;border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:12px"></div>';
+    h += '<input class="input-inline" id="aiModelInput" value="'+esc(ai.model||"gemini-3.5-flash-lite")+'" placeholder="gemini-3.5-flash-lite"></div>';
     h += '</div>';
   }
 

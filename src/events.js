@@ -11,9 +11,10 @@ import { deletePhoto, friendlyError, generateTasksNow, generateTurnoversNow, isC
 import { newId } from "./lib/ids.js";
 import { can } from "./perms.js";
 import { ensureWeek, reconcileYacht, carryTaskToToday, toggleTaskStep, claimTask } from "./tasks.js";
+import { tabForSection } from "./nav.js";
 import { warnIfOnLeave } from "./leave.js";
 import { enablePush, disablePush, testPush } from "./push.js";
-import { addManualTask, closeModal, doAddTask, doEditTask, openConfirmModal, openCrewModal, openInputModal, openTaskModal, saveCrew } from "./ui/modals.js";
+import { addManualTask, closeModal, doAddTask, doEditTask, initModalA11y, openConfirmModal, openCrewModal, openInputModal, openTaskModal, saveCrew } from "./ui/modals.js";
 import { openTaskSheet, postTaskComment, refreshTaskSheet } from "./ui/taskSheet.js";
 import { myPersonId } from "./views/mytasks.js";
 import { openChecklistSheet, refreshChecklistSheet } from "./ui/checklistSheet.js";
@@ -103,9 +104,15 @@ export function initEvents(){
     const a = el.dataset.action;
     if(handleAccountClick(a, el)) return;
     if(!can(a)){ toast("You don't have permission to do that.", "error"); return; }
-    if(a==="tab"){ ui.tab = el.dataset.tab; document.body.classList.remove("navopen"); try{history.replaceState(null,"","#"+ui.tab);}catch(_){} render(); }
+    if(a==="tab"){ ui.tab = el.dataset.tab; try{history.replaceState(null,"",location.pathname+location.search+"#"+ui.tab);}catch(_){} render(); }
+    else if(a==="section"){
+      const next = tabForSection(el.dataset.section, ui.tab);
+      if(next === ui.tab){ window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      ui.tab = next;
+      try{history.replaceState(null,"",location.pathname+location.search+"#"+ui.tab);}catch(_){}
+      render();
+    }
     else if(a==="setYacht"){ ui.yacht = el.dataset.yacht; ui.areaId = null; render(); }
-    else if(a==="toggleNav"){ document.body.classList.toggle("navopen"); }
     else if(a==="cycle"){
       const t = findTask(el.dataset.id); if(!t) return;
       const cloud = isCloud();
@@ -345,11 +352,7 @@ export function initEvents(){
     if(e.target.id==="areaPhotoInput"){ const f = e.target.files && e.target.files[0]; if(f) addAreaPhoto(e.target.dataset.area, f); return; }
   });
   document.getElementById("modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeModal(); });
-  document.addEventListener("click", e=>{
-    if(!document.body.classList.contains("navopen")) return;
-    if(e.target.closest("#tabs") || e.target.closest('[data-action="toggleNav"]')) return;
-    document.body.classList.remove("navopen");
-  });
+  initModalA11y();
   document.addEventListener("input", e=>{ if(e.target.id==="searchInput") renderSearchResults(e.target.value); });
   document.addEventListener("keydown", e=>{ if((e.ctrlKey||e.metaKey) && (e.key==="k"||e.key==="K")){ e.preventDefault(); openSearch(); } });
   document.addEventListener("keydown", e=>{ if(e.target && e.target.id==="chatInput" && e.key==="Enter"){ e.preventDefault(); sendChat(); } });

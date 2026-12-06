@@ -39,7 +39,8 @@ Other commands:
 ```
 index.html            page shell (header, tabs, dialogs)
 src/main.js           start-up: loads data, renders, starts sync
-src/styles.css        all styling
+src/nav.js            five-section navigation and shared page chrome
+src/styles.css        design system and all styling
 src/constants.js      settings and fixed lists
 src/store.js          app data in memory (state)
 src/auth.js           sign-in screens, invite / reset links

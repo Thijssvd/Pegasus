@@ -21,7 +21,7 @@ export function setProfileName(name) { if (profile) profile.full_name = name; }
 const gate = () => document.getElementById("authGate");
 const card = () => document.getElementById("authCard");
 function showGate(html, focusSel) {
-  card().innerHTML = '<div class="brand">Pegasus<span>Interior Ops</span></div>' + html;
+  card().innerHTML = '<div class="brand auth-brand"><span class="brand-mark" aria-hidden="true">P</span><span class="brand-text">Pegasus<small>Interior Ops</small></span></div>' + html;
   gate().classList.remove("hidden");
   document.body.classList.add("gated");
   if (focusSel) setTimeout(() => { const el = document.querySelector(focusSel); if (el) el.focus(); }, 50);

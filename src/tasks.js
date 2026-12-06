@@ -4,7 +4,7 @@ import { keyUuid, newId, taskKey } from "./lib/ids.js";
 // Cloud mode: who may create routine tasks (viewers only look). Set by main.js.
 let generationAllowed = () => true;
 export function setGenerationAllowed(fn){ generationAllowed = fn; }
-import { addDays, esc, mondayOf, parseYmd, ymd } from "./lib/util.js";
+import { addDays, esc, fmtDate, mondayOf, parseYmd, ymd } from "./lib/util.js";
 import { state, ui, yachtById } from "./store.js";
 
 export function ensureDay(d){
@@ -205,11 +205,12 @@ export function taskCard(t, opts){
   const due = t.dueAt ? " · due "+String(t.dueAt).slice(11,16) : "";
   const prio = t.priority && t.priority!=="normal" ? " · "+t.priority : "";
   const stepTxt = pr.total ? " · "+pr.done+"/"+pr.total+" steps" : "";
-  const meta = (s?esc(freqShort(s))+" · ":"")+esc(t.category)+(t.dur?" · "+t.dur+"m":"")+" · "+esc(y?y.name:"")+due+prio+stepTxt;
+  const planned = (overdue && opts.overdue) ? " · planned "+esc(fmtDate(parseYmd(t.date))) : "";
+  const meta = (s?esc(freqShort(s))+" · ":"")+esc(t.category)+(t.dur?" · "+t.dur+"m":"")+" · "+esc(y?y.name:"")+due+prio+stepTxt+planned;
   let h = '<article class="task st-'+t.status+(overdue?" overdue":"")+'">';
   h += '<button class="stbtn" data-action="cycle" data-id="'+t.id+'" title="Change status" aria-label="Status: '+t.status+'">'+stIcon(t.status)+'</button>';
   h += '<div class="tinfo"><div class="tname">'+esc(t.title)+'</div><div class="tmeta">'+meta+'</div>';
-  if(overdue && t.status!=="done" && t.status!=="skipped") h += '<div class="tnote flag">Overdue — planned for '+esc(t.date)+'</div>';
+  if(overdue && t.status!=="done" && t.status!=="skipped" && !opts.overdue) h += '<div class="tnote flag">Overdue — planned for '+esc(t.date)+'</div>';
   if(t.status==="flagged") h += '<div class="tnote flag">Flagged'+(t.flagReason?': '+esc(t.flagReason):'')+'</div>';
   if(t.approvalStatus==="pending") h += '<div class="tnote">Waiting for manager sign-off</div>';
   else if(t.approvalStatus==="approved") h += '<div class="tnote ok">Signed off</div>';
@@ -218,11 +219,13 @@ export function taskCard(t, opts){
   h += '</div>';
   h += '<div class="tctl"><select data-action="assign" data-id="'+t.id+'" title="Assign to" aria-label="Assign crew">'+crewOptions(t.assignee)+'</select>';
   h += '<button class="mini" data-action="openTask" data-id="'+t.id+'" title="Open task">Open</button>';
-  h += '<button class="mini" data-action="note" data-id="'+t.id+'" title="Add note" aria-label="Add note">Note</button>';
-  h += '<button class="mini" data-action="editTask" data-id="'+t.id+'" title="Edit task" aria-label="Edit task">Edit</button>';
+  h += '<details class="task-more"><summary class="mini task-more-btn" title="More actions" aria-label="More actions">⋯</summary><div class="task-menu">';
+  h += '<button class="mini" data-action="note" data-id="'+t.id+'" title="Add note">Note</button>';
+  h += '<button class="mini" data-action="editTask" data-id="'+t.id+'" title="Edit task">Edit</button>';
   if(overdue) h += '<button class="mini" data-action="carryTask" data-id="'+t.id+'" title="Copy to today">Carry to today</button>';
   if(t.status!=="done" && t.status!=="skipped") h += '<button class="mini" data-action="skipTask" data-id="'+t.id+'" title="Skip with a reason">Skip</button>';
-  h += '<button class="mini" data-action="delTask" data-id="'+t.id+'" title="Remove task" style="color:#b5483d" aria-label="Remove task">Remove</button></div>';
+  h += '<button class="mini dangertext" data-action="delTask" data-id="'+t.id+'" title="Remove task">Remove</button>';
+  h += '</div></details></div>';
   h += '</article>';
   return h;
 }

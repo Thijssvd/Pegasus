@@ -1,46 +1,46 @@
 {
-    "name":  "pegasus",
-    "version":  "1.0.0",
-    "description":  "Interior SOPs, schedules and delegation for yacht crew.",
-    "scripts":  {
-                    "dev":  "vite",
-                    "build":  "vitest run \u0026\u0026 vite build",
-                    "preview":  "vite preview",
-                    "test":  "vitest run",
-                    "test:watch":  "vitest",
-                    "test:db":  "vitest run -c vitest.db.config.js",
-                    "db:status":  "node scripts/db.mjs status",
-                    "db:migrate":  "node scripts/db.mjs migrate",
-                    "db:seed":  "node scripts/db.mjs seed",
-                    "db:fleet":  "node scripts/db.mjs fleet",
-                    "test:e2e":  "node tests/e2e/auth.e2e.cjs \u0026\u0026 node tests/e2e/live.e2e.cjs",
-                    "supabase:configure":  "node scripts/configure-project.mjs",
-                    "supabase:deploy":  "node scripts/deploy-functions.mjs",
-                    "push:keys":  "node scripts/generate-vapid.mjs"
-                },
-    "repository":  {
-                       "type":  "git",
-                       "url":  "git+https://github.com/Thijssvd/Pegasus.git"
-                   },
-    "keywords":  [
-
-                 ],
-    "author":  "",
-    "license":  "ISC",
-    "type":  "module",
-    "bugs":  {
-                 "url":  "https://github.com/Thijssvd/Pegasus/issues"
-             },
-    "homepage":  "https://github.com/Thijssvd/Pegasus#readme",
-    "devDependencies":  {
-                            "dotenv":  "^18.0.10",
-                            "jsdom":  "^31.0.1",
-                            "pg":  "^8.23.1",
-                            "playwright":  "^1.65.2",
-                            "vite":  "^8.4.1",
-                            "vitest":  "^5.1.2"
-                        },
-    "dependencies":  {
-                         "@supabase/supabase-js":  "^2.120.0"
-                     }
+    "name": "pegasus",
+    "version": "1.0.0",
+    "description": "Interior SOPs, schedules and delegation for yacht crew.",
+    "scripts": {
+        "dev": "vite",
+        "build": "vitest run && vite build",
+        "preview": "vite preview",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "test:db": "vitest run -c vitest.db.config.js",
+        "db:status": "node scripts/db.mjs status",
+        "db:migrate": "node scripts/db.mjs migrate",
+        "db:seed": "node scripts/db.mjs seed",
+        "db:fleet": "node scripts/db.mjs fleet",
+        "test:e2e": "node tests/e2e/auth.e2e.cjs && node tests/e2e/live.e2e.cjs",
+        "supabase:configure": "node scripts/configure-project.mjs",
+        "supabase:deploy": "node scripts/deploy-functions.mjs",
+        "push:keys": "node scripts/generate-vapid.mjs"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/Thijssvd/Pegasus.git"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "type": "module",
+    "bugs": {
+        "url": "https://github.com/Thijssvd/Pegasus/issues"
+    },
+    "homepage": "https://github.com/Thijssvd/Pegasus#readme",
+    "devDependencies": {
+        "dotenv": "^18.0.10",
+        "jsdom": "^31.0.1",
+        "pg": "^8.23.1",
+        "playwright": "^1.65.2",
+        "vite": "^8.4.1",
+        "vitest": "^5.1.2"
+    },
+    "dependencies": {
+        "@fontsource-variable/inter": "^5.3.1",
+        "@fontsource-variable/manrope": "^5.3.2",
+        "@supabase/supabase-js": "^2.120.0"
+    }
 }

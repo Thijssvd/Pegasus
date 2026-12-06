@@ -1,5 +1,6 @@
 .tools/
 .kilo/
+.npm-cache/
 node_modules/
 *.zip
 .env

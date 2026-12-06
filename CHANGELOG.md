@@ -2,6 +2,19 @@
 
 All notable changes to Pegasus. Newest first.
 
+## 2026-12-06 — Frontend redesign
+### Changed
+- **New information architecture:** ten screens are grouped into five destinations — **Today**, **My work**, **Fleet** (Overview, Trips, Areas), **Work** (Work, Findings) and **More** (Week, SOPs, Crew & Settings). Desktop gets a persistent sidebar; phones get a bottom navigation bar and section tabs. Existing hash links keep working.
+- **Modern marine visual system:** self-hosted Manrope + Inter replace the serif display face, with cool neutral surfaces, a deep marine primary, teal accent, tighter spacing and one component vocabulary. Task cards, lists, forms, SOP cards, dialogs and the sign-in screen were rebuilt on it.
+- **Less clutter in the daily loop:** task-card secondary actions moved behind a **More** menu; the overdue section shows the planned date in the card metadata instead of repeating a red banner on every card; week-board row actions appear on hover/focus on desktop.
+- **Dialogs:** proper `role="dialog"`, `aria-modal`, focus trap, Escape to close, background `inert`, and focus restored to the trigger.
+- **Accessibility:** pinch-zoom re-enabled; 16px mobile form controls (no iOS zoom); 44px touch targets; visible focus rings; `aria-current` on active navigation; skip-to-content link; higher-contrast text and semantic colours.
+- **Resilience:** app-shell skeleton loader, compact empty states in My tasks, a clear error state, and a live sync-status indicator in the sidebar.
+- New app icon and manifest colours to match the refreshed identity.
+
+### Notes
+- No data-model, API or backend changes. Permissions and all existing workflows are unchanged.
+
 ## 2026-12-06 — Real fleet loaded
 ### Changed
 - The live database now holds the real fleet — **YTL Princess**, **The Journey**, **Alexa** and **Moonraker** — with the actual area and cabin lists from the original app (13, 17 and 11 areas; Moonraker areas still to be supplied). The fictional Aurora / Sea Breeze / Wanderer / Blue Horizon demo fleet is gone.

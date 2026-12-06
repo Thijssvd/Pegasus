@@ -1,7 +1,9 @@
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource-variable/manrope/wght.css";
 import "./styles.css";
 import { updateUserChip } from "./accountEvents.js";
 import { isLocalMode, startAuth } from "./auth.js";
-import { flush, isCloud, reload, startCloud, stopCloud, toast, friendlyError } from "./cloud.js";
+import { cloudStatus, flush, isCloud, onCloudStatus, reload, startCloud, stopCloud, toast, friendlyError } from "./cloud.js";
 import { KEY } from "./constants.js";
 import { ensureAreasState, normalizeSopsAndTasks, seed } from "./data/seed.js";
 import { initEvents } from "./events.js";
@@ -35,24 +37,56 @@ if(TABS.indexOf(hashTab)>=0) ui.tab = hashTab;
 
 onUsersChange(function(){ if(ui.tab==="settings") render(); });
 
-function showLoading(text){
-  document.getElementById("view").innerHTML = '<div class="empty" style="margin-top:24px">'+text+'</div>';
+function showLoading(){
+  const card = '<div class="skeleton-card"><div class="skeleton sk-line w40"></div><div class="skeleton sk-line w80"></div><div class="skeleton sk-line w60"></div></div>';
+  document.getElementById("view").innerHTML =
+    '<div class="loading-state" role="status" aria-label="Loading the fleet">' +
+      '<div class="skeleton sk-title"></div><div class="skeleton sk-sub"></div>' + card + card + card +
+    '</div>';
 }
+
+function showError(html){
+  document.getElementById("view").innerHTML = '<div class="empty error-state" role="alert">' + html + '</div>';
+}
+
+function paintSyncStatus(){
+  const wrap = document.getElementById("globalSync");
+  const text = document.getElementById("globalSyncText");
+  if (!wrap || !text) return;
+  if (!isCloud()) {
+    wrap.dataset.state = "local";
+    text.textContent = "Local demo · this device";
+    return;
+  }
+  const status = cloudStatus();
+  const label = status === "saving" ? "Saving changes…"
+    : status === "error" ? "Save failed — reloaded"
+    : status === "offline" ? "Offline — not saving"
+    : "All changes saved";
+  wrap.dataset.state = status || "idle";
+  text.textContent = label;
+}
+onCloudStatus(paintSyncStatus);
 
 // Nothing is shown until the person is signed in (or in local development mode).
 startAuth({
   async onSignedIn(profile){
     if(profile && profile.role==="crew" && !location.hash) ui.tab = "mytasks";
     updateUserChip();
-    showLoading("Loading the fleet…");
+    showLoading();
     try{
       await startCloud({ render });
+      paintSyncStatus();
       render();
     }catch(e){
-      showLoading("Couldn't load the fleet: "+friendlyError(e)+' <button class="mini" data-action="retryLoad">Try again</button>');
+      const sync = document.getElementById("globalSync");
+      if(sync) sync.dataset.state = "error";
+      const syncText = document.getElementById("globalSyncText");
+      if(syncText) syncText.textContent = "Not connected";
+      showError("Couldn't load the fleet: "+friendlyError(e)+' <button class="mini" data-action="retryLoad">Try again</button>');
     }
   },
-  onLocal(){ loadLocalData(); updateUserChip(); render(); },
+  onLocal(){ loadLocalData(); updateUserChip(); paintSyncStatus(); render(); },
   async beforeSignOut(){ try{ await flush(); }catch(e){ /* sign out anyway */ } },
   onSignedOut(){
     stopCloud();
@@ -65,7 +99,7 @@ startAuth({
 });
 
 document.addEventListener("click", (e)=>{
-  if(e.target.closest('[data-action="retryLoad"]')){ showLoading("Loading the fleet…"); startCloud({ render }).then(render).catch((err)=>{ showLoading("Couldn't load the fleet: "+friendlyError(err)+' <button class="mini" data-action="retryLoad">Try again</button>'); toast(friendlyError(err),"error"); }); }
+  if(e.target.closest('[data-action="retryLoad"]')){ showLoading(); startCloud({ render }).then(render).catch((err)=>{ showError("Couldn't load the fleet: "+friendlyError(err)+' <button class="mini" data-action="retryLoad">Try again</button>'); toast(friendlyError(err),"error"); }); }
 });
 window.addEventListener("online", function(){ if(isCloud()) reload(); });
 if("serviceWorker" in navigator && location.protocol !== "file:"){

@@ -50,7 +50,7 @@ function availableCard(t) {
 
 function section(title, tasks, emptyText, todayDs) {
   let h = '<div class="sectitle">' + esc(title) + (tasks.length ? " · " + tasks.length : "") + "</div>";
-  if (!tasks.length) return h + '<div class="empty" style="margin-bottom:16px">' + esc(emptyText) + "</div>";
+  if (!tasks.length) return h + '<div class="empty-inline">' + esc(emptyText) + "</div>";
   return h + '<div class="mytasks">' + tasks.map(t => card(t, todayDs)).join("") + "</div>";
 }
 

@@ -16,11 +16,14 @@ export function renderSearchResults(q){
   const out = [];
   const add = (kind,id,title,sub,date)=>out.push({kind,id,title,sub,date});
   if(!q){
-    add("view","today","Today","Go to Today");
+    add("view","today","Today","Daily tasks across the fleet");
+    add("view","mytasks","My tasks","Your assigned work");
+    add("view","trips","Trips","Owner stays, charters and rentals");
     add("view","watch","Findings","Defects and issues");
     add("view","week","Week","Weekly board");
     add("view","work","Work orders","Contractor jobs & sign-off");
     add("view","areas","Areas","Rooms, photos and SOPs");
+    add("view","sops","SOP Library","Routines and standards");
     add("view","overview","Overview","Dashboard, readiness and digest");
     add("view","settings","Crew & Settings","Your account, users, yachts");
   } else {

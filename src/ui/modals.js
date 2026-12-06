@@ -12,14 +12,84 @@ export function dataAttrs(obj){
   return s;
 }
 
+let lastFocused = null;
+let a11yInit = false;
+
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
+function focusableIn(sheet){
+  return Array.from(sheet.querySelectorAll(FOCUSABLE)).filter((el) => el.getClientRects().length > 0 || el.offsetWidth > 0 || el.offsetHeight > 0 || el === document.activeElement);
+}
+
+export function initModalA11y(){
+  if (a11yInit || typeof document === "undefined") return;
+  a11yInit = true;
+  document.addEventListener("keydown", (e) => {
+    const modal = document.getElementById("modal");
+    if (!modal || modal.classList.contains("hidden")) return;
+    if (e.key === "Escape") { e.preventDefault(); closeModal(); return; }
+    if (e.key !== "Tab") return;
+    const sheet = document.getElementById("sheet");
+    const items = focusableIn(sheet);
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !sheet.contains(document.activeElement))) {
+      e.preventDefault(); last.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !sheet.contains(document.activeElement))) {
+      e.preventDefault(); first.focus();
+    }
+  });
+}
+
+function initialFocus(sheet, focusSel){
+  if (focusSel) {
+    const el = sheet.querySelector(focusSel);
+    if (el) return el;
+  }
+  return sheet.querySelector(".sheet-bd input:not([type=hidden]), .sheet-bd select, .sheet-bd textarea") ||
+    sheet.querySelector('.sheet-ft .btn.lite') ||
+    focusableIn(sheet)[0] ||
+    sheet;
+}
+
+function setBackgroundInert(on){
+  document.querySelectorAll(".appshell, .bottomnav").forEach((el) => {
+    if (on) el.setAttribute("inert", "");
+    else el.removeAttribute("inert");
+  });
+}
+
 export function showSheet(html, focusSel){
-  document.getElementById("sheet").innerHTML = html;
-  document.getElementById("modal").classList.remove("hidden");
-  if(focusSel) setTimeout(()=>{ const el = document.querySelector(focusSel); if(el){ el.focus(); if(el.select) el.select(); } }, 50);
+  const modal = document.getElementById("modal");
+  const sheet = document.getElementById("sheet");
+  if (!modal || !sheet) return;
+  if (modal.classList.contains("hidden")) lastFocused = document.activeElement;
+  sheet.innerHTML = html;
+  modal.classList.remove("hidden");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
+  setBackgroundInert(true);
+  sheet.querySelectorAll('.sheet-hd button[data-action="closeModal"]').forEach((b) => {
+    if (!b.getAttribute("aria-label")) b.setAttribute("aria-label", "Close");
+  });
+  const title = sheet.querySelector(".sheet-hd h3");
+  if (title) {
+    title.id = title.id || "sheetTitle";
+    sheet.setAttribute("aria-labelledby", title.id);
+  } else {
+    sheet.removeAttribute("aria-labelledby");
+  }
+  sheet.tabIndex = -1;
+  setTimeout(() => {
+    const el = initialFocus(sheet, focusSel);
+    if (!el) return;
+    el.focus();
+    if (el.select && el.tagName === "INPUT") el.select();
+  }, 40);
 }
 
 export function openInputModal(o){
-  let b = '<div class="sheet-hd"><h3>'+esc(o.title)+'</h3><button data-action="closeModal">×</button></div>';
+  let b = '<div class="sheet-hd"><h3>'+esc(o.title)+'</h3><button data-action="closeModal" aria-label="Close">×</button></div>';
   b += '<div class="sheet-bd"><div class="field"><label>'+esc(o.label||"Value")+'</label>';
   if(o.multiline) b += '<textarea id="im_value" placeholder="'+esc(o.placeholder||"")+'">'+esc(o.value||"")+'</textarea>';
   else b += '<input id="im_value" value="'+esc(o.value||"")+'" placeholder="'+esc(o.placeholder||"")+'">';
@@ -55,8 +125,18 @@ export function saveCrew(id){
 }
 
 export function closeModal(){
-  document.getElementById("modal").classList.add("hidden");
-  document.getElementById("sheet").innerHTML="";
+  const modal = document.getElementById("modal");
+  const sheet = document.getElementById("sheet");
+  if (!modal || !sheet) return;
+  modal.classList.add("hidden");
+  modal.setAttribute("aria-hidden", "true");
+  sheet.innerHTML = "";
+  document.body.classList.remove("modal-open");
+  setBackgroundInert(false);
+  if (lastFocused && document.contains(lastFocused) && typeof lastFocused.focus === "function") {
+    lastFocused.focus();
+  }
+  lastFocused = null;
 }
 
 export function addManualTask(){

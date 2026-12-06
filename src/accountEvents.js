@@ -14,7 +14,14 @@ const setBusy = (el, on, label) => { if (!el) return; if (on) { el.dataset.label
 export function updateUserChip() {
   const el = document.getElementById("userChip"); if (!el) return;
   const p = currentProfile();
-  if (p) { el.textContent = p.full_name || (currentUser() || {}).email || "Account"; el.classList.remove("hidden"); }
+  if (p) {
+    const name = p.full_name || (currentUser() || {}).email || "Account";
+    el.textContent = name;
+    el.dataset.initials = String(name).split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join("") || "P";
+    el.title = name;
+    el.setAttribute("aria-label", "Your account — " + name);
+    el.classList.remove("hidden");
+  }
   else el.classList.add("hidden");
 }
 
