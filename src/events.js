@@ -10,11 +10,13 @@ import { currentUser } from "./auth.js";
 import { deletePhoto, friendlyError, generateTasksNow, isCloud, reload, toast } from "./cloud.js";
 import { newId } from "./lib/ids.js";
 import { can } from "./perms.js";
-import { ensureWeek, reconcileYacht, carryTaskToToday } from "./tasks.js";
+import { ensureWeek, reconcileYacht, carryTaskToToday, toggleTaskStep } from "./tasks.js";
+import { warnIfOnLeave } from "./leave.js";
 import { addManualTask, closeModal, doAddTask, doEditTask, openConfirmModal, openCrewModal, openInputModal, openTaskModal, saveCrew } from "./ui/modals.js";
+import { openTaskSheet, postTaskComment, refreshTaskSheet } from "./ui/taskSheet.js";
 import { openSearch, renderSearchResults } from "./ui/search.js";
 import { areaOptions, openAreaModal, saveArea } from "./views/areas.js";
-import { installPrompt } from "./views/settings.js";
+import { installPrompt, openLeaveModal, saveLeave } from "./views/settings.js";
 import { openSopModal, saveSop, updateAnchor } from "./views/sops.js";
 import { openTripModal, saveTrip, deleteTrip } from "./views/trips.js";
 import { openFindingModal, refreshFindingAreas, saveFinding } from "./views/watch.js";
@@ -116,6 +118,22 @@ export function initEvents(){
     else if(a==="generateTasks"){ runGenerateTasks(); }
     else if(a==="addTask"){ addManualTask(); }
     else if(a==="doAddTask"){ doAddTask(); }
+    else if(a==="openTask"){ openTaskSheet(el.dataset.id); }
+    else if(a==="tickStep"){ const t = findTask(el.dataset.id); if(t && toggleTaskStep(t, parseInt(el.dataset.step,10))){ render(); } }
+    else if(a==="addTaskComment"){
+      const id = el.dataset.id;
+      const bodyEl = document.getElementById("tc_body");
+      const body = bodyEl ? bodyEl.value : "";
+      if(bodyEl) bodyEl.value = "";
+      postTaskComment(id, body).then(()=>render()).catch(e=>toast("Couldn't add the comment: "+friendlyError(e), "error"));
+    }
+    else if(a==="flagTask"){ const t = findTask(el.dataset.id); if(t) openInputModal({title:"Flag a problem", label:t.title, value:t.flagReason||"", multiline:true, placeholder:"What is wrong? e.g. No cleaning supplies left", action:"doFlagTask", data:{id:t.id}, saveLabel:"Flag task"}); }
+    else if(a==="doFlagTask"){ const t = findTask(el.dataset.id); if(t){ t.status = "flagged"; t.flagReason = (document.getElementById("im_value").value||"").trim() || "Flagged"; } closeModal(); render(); }
+    else if(a==="addLeave"){ openLeaveModal(); }
+    else if(a==="editLeave"){ openLeaveModal(el.dataset.id); }
+    else if(a==="saveLeave"){ saveLeave(el.dataset.id||null); }
+    else if(a==="delLeave"){ openConfirmModal({title:"Delete leave", message:"Remove this leave record?", action:"doDelLeave", data:{id:el.dataset.id}, danger:true, confirmLabel:"Remove"}); }
+    else if(a==="doDelLeave"){ state.leave = (state.leave||[]).filter(l=>l.id!==el.dataset.id); closeModal(); render(); }
     else if(a==="todayJump"){ ui.date = ymd(new Date()); if(ui.tab==="week"){} render(); }
     else if(a==="addTrip"){ openTripModal(null); }
     else if(a==="editTrip"){ openTripModal(el.dataset.id); }
@@ -164,8 +182,9 @@ export function initEvents(){
     else if(a==="woDelPhoto"){ openConfirmModal({title:"Remove photo", message:"Remove this photo? This cannot be undone.", action:"doWoDelPhoto", data:{id:el.dataset.id, photo:el.dataset.photo}, danger:true, confirmLabel:"Remove"}); }
     else if(a==="doWoDelPhoto"){ closeModal(); const w = state.workOrders.find(x=>x.id===el.dataset.id); if(w) removePhoto(w, el.dataset.photo); }
     else if(a==="toggleSignedOff"){ ui.showSignedOff = !ui.showSignedOff; render(); }
-    else if(a==="approveTask"){ const t = findTask(el.dataset.id); if(t){ t.approvalStatus = "approved"; } render(); }
-    else if(a==="rejectTask"){ const t = findTask(el.dataset.id); if(t){ t.approvalStatus = "rejected"; t.status = "doing"; t.completedAt = null; } render(); }
+    else if(a==="approveTask"){ const t = findTask(el.dataset.id); if(t){ t.approvalStatus = "approved"; t.signedOffBy = isCloud() ? currentUser().id : "Manager"; t.signedOffAt = new Date().toISOString(); } render(); }
+    else if(a==="rejectTask"){ const t = findTask(el.dataset.id); if(t) openInputModal({title:"Reject sign-off", label:t.title, value:t.signoffNote||"", multiline:true, placeholder:"What needs redoing?", action:"doRejectTask", data:{id:t.id}, saveLabel:"Reject"}); }
+    else if(a==="doRejectTask"){ const t = findTask(el.dataset.id); if(t){ t.approvalStatus = "rejected"; t.signoffNote = (document.getElementById("im_value").value||"").trim(); t.status = "doing"; t.completedAt = null; } closeModal(); render(); }
     else if(a==="findingToWork"){ const f = state.findings.find(x=>x.id===el.dataset.id); if(f) openWorkModal(null, {yachtId:f.yachtId, areaId:f.areaId||"", title:f.type+(f.area?" — "+f.area:""), scope:f.note||"", findingId:f.id}); }
     else if(a==="readyStart"){ startReadiness(el.dataset.yacht, true); render(); }
     else if(a==="readyToggle"){ const run = state.readiness[el.dataset.yacht]; if(run){ const it = run.items.find(i=>i.id===el.dataset.item); if(it){ it.done = !!el.checked; it.doneAt = it.done?new Date().toISOString():null; it.doneBy = it.done && currentUser() ? currentUser().id : null; } } render(); }
@@ -231,6 +250,7 @@ export function initEvents(){
     else if(a==="import"){ if(!isCloud()) importData(); }
     else if(a==="reset"){ openConfirmModal({title:"Reset data", message:"Reset ALL data to the starter library? This cannot be undone.", action:"doReset", danger:true, confirmLabel:"Reset"}); }
     else if(a==="doReset"){ if(isCloud()) return; setState(seed()); setUi({tab:"today",yacht:"all",crew:"all",freq:"all",date:ymd(new Date())}); ensureAreasState(); normalizeSopsAndTasks(); ensureWeek(parseYmd(ui.date)); closeModal(); render(); }
+    if(a==="cycle" || a==="tickStep" || a==="approveTask") refreshTaskSheet();
   });
   document.addEventListener("change",e=>{
     const el = e.target.closest("[data-action]");
@@ -238,7 +258,7 @@ export function initEvents(){
       const a = el.dataset.action;
       if(handleAccountChange(a, el)) return;
       if(!can(a)){ toast("You don't have permission to do that.", "error"); render(); return; }
-      if(a==="assign"){ const t=findTask(el.dataset.id); if(t){ t.assignee = el.value||null; render(); } return; }      if(a==="setStatus"){ const y = yachtById(el.dataset.id); if(y){ setBaseFromApp(y, el.value); refreshYachtsForTrips(state); if(y.status==="in-guests") startReadiness(y.id); reconcileYacht(y.id); } render(); return; }
+      if(a==="assign"){ const t=findTask(el.dataset.id); if(t){ t.assignee = el.value||null; if(t.assignee) warnIfOnLeave(t.assignee, t.date); } render(); refreshTaskSheet(); return; }      if(a==="setStatus"){ const y = yachtById(el.dataset.id); if(y){ setBaseFromApp(y, el.value); refreshYachtsForTrips(state); if(y.status==="in-guests") startReadiness(y.id); reconcileYacht(y.id); } render(); return; }
       if(a==="setAiProvider"){ aiSettings().provider = el.value; render(); return; }
     }
     if(e.target.id==="aiKeyInput"){ aiSetKey(e.target.value); return; }

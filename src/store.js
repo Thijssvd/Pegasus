@@ -29,6 +29,8 @@ export function normalizeLoadedState(){
   if(!state.watchDutyDone) state.watchDutyDone = {};
   if(!state.deletedTaskIds) state.deletedTaskIds = {};
   if(!Array.isArray(state.trips)) state.trips = [];
+  if(!Array.isArray(state.leave)) state.leave = [];
+  if(!Array.isArray(state.comments)) state.comments = [];
   // Older local data only stored the display status. Split it into the stored
   // fields once, so trips can change the status back and forth correctly.
   for(const y of (state.yachts||[])){

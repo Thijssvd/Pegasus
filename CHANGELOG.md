@@ -2,6 +2,21 @@
 
 All notable changes to Pegasus. Newest first.
 
+## 2026-12-06 — Step 7: task experience
+### Added
+- **My tasks** tab: the mobile-first screen for crew, grouped into Overdue, Today, Next 7 days and Done today. Crew land there after signing in. Tapping a task opens its detail sheet.
+- **Task detail sheet**: tick SOP steps, see progress and time taken, assign, add notes, and read or post **comments** (live for other devices). The sheet is available from Today and My tasks.
+- **Flag a problem** with a reason, sending the task back to the manager; completed tasks that need approval show the **sign-off queue** actions (approve or reject with a note).
+- **Priority and due time** on manual tasks and in the task editor; both show on task cards and in the sheet.
+- **Leave and days off**: managers add/edit/remove leave in Crew & Settings. Assigning a task to someone who is off that day shows a warning. Leave updates arrive live.
+- **Migration 0009** adds `leave` to realtime so changes reach other phones.
+- Unit tests for leave, My tasks sections and step toggling; database tests for comments, leave and sign-off permissions; smoke tests for the task sheet (tick a step, post a comment).
+
+### Changed
+- **Rejecting sign-off now asks what needs redoing** and stores the reason on the task.
+- Approving a task stamps who signed it off and when (the database does this too).
+- Comments and the task sheet respect roles: crew can tick, comment and flag; viewers read only; only a manager signs off or skips.
+
 ## 2026-12-06 — Step 6b: scheduling engine
 ### Added
 - **Server-side task planning.** `public.generate_tasks(from, days)` creates every routine task for the next 14 days, following the status on each date (trips included) and expanding per-cabin routines. It is idempotent: running it twice creates nothing new and never overwrites a task somebody has touched.

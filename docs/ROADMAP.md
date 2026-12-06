@@ -217,8 +217,17 @@ Inventory (counts, minimum levels, shopping list, spend per boat) · laundry · 
 | 5 | Screens on the shared database, live updates, role-aware UI | Done; follow-ups below |
 | 6a | Status by date + trip calendar | Done (migration 0006 applied to demo; 151 unit/smoke tests + 54 database tests pass) |
 | 6b | Scheduling engine | Done (migration 0007/0008 applied to demo; `pg_cron` job `pegasus-generate-tasks` nightly 02:00 UTC; 159 unit/smoke + 59 database tests pass) |
-| 7 | Task experience | Next |
-| 8–13 | | Not started |
+| 7 | Task experience (incl. leave) | Done (migration 0009 applied to demo; 169 unit/smoke + 65 database tests pass) |
+| 8 | Daily walkthrough + findings | Next |
+| 9–13 | | Not started |
+
+**Step 7 follow-ups:**
+- My tasks defaults for crew on sign-in; managers keep Today. Viewers don't see the tab.
+- Comments load on demand for the open task and update live; add pagination if a task thread gets long.
+- Flagged tasks show on Today and in the Overview count; a dedicated manager "needs attention" queue is worth adding with the walkthrough (step 8).
+- Leave is a warning, not a block; a manager can still assign someone who is off.
+- The task sheet is the single place for steps, comments, assign, flag, skip and sign-off; the Week board still toggles status directly.
+- Reminder fields exist in the database but the reminder UI belongs to notifications (step 10a).
 
 **Step 6b follow-ups:**
 - The "once" frequency is still scheduled by hand from the SOP tab; the generator deliberately ignores it.

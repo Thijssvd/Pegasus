@@ -1,12 +1,15 @@
 import { aiKey, aiSettings } from "../assistant.js";
 import { YACHT_STATUSES, statusLabel } from "../lib/schedule.js";
 import { baseAppStatus, tripOnDate, tripTypeLabel } from "../lib/trips.js";
+import { LEAVE_KINDS, leaveKindLabel, upcomingLeave } from "../lib/leave.js";
 import { AI_ENABLED } from "../constants.js";
+import { newId } from "../lib/ids.js";
 import { esc, ymd } from "../lib/util.js";
 import { render } from "../render.js";
-import { state } from "../store.js";
+import { personName, state } from "../store.js";
 import { cloudStatusText, isCloud } from "../cloud.js";
 import { isManagerRole } from "../perms.js";
+import { closeModal, showSheet } from "../ui/modals.js";
 import { accountSection, usersSection } from "./account.js";
 
 export function viewSettings(){
@@ -16,6 +19,7 @@ export function viewSettings(){
   let h = '<div class="toolbar"><h2>Crew &amp; Settings</h2></div>';
   h += accountSection();
   h += usersSection();
+  if(isManagerRole()) h += leaveSection();
 
   if(!isCloud()){
     h += '<div class="sectitle">Crew list (for task assignment)</div><div class="list" style="margin-bottom:20px">';
@@ -83,8 +87,61 @@ export function viewSettings(){
   return h;
 }
 
-export let deferredPrompt = null;
+function leaveSection(){
+  const todayDs = ymd(new Date());
+  const rows = upcomingLeave(state.leave, todayDs);
+  let h = '<div class="sectitle">Leave &amp; days off</div><div class="list" style="margin-bottom:8px">';
+  if(!rows.length){
+    h += '<div class="lrow"><div class="grow"><div class="rl">No leave planned.</div></div></div>';
+  } else {
+    for(const l of rows){
+      h += '<div class="lrow"><div class="grow"><div class="nm">'+esc(personName(l.profileId))+' · '+esc(leaveKindLabel(l.kind))+'</div>';
+      h += '<div class="rl">'+esc(l.startsOn)+(l.endsOn!==l.startsOn?' – '+esc(l.endsOn):'')+(l.note?' · '+esc(l.note):'')+'</div></div>';
+      h += '<button class="mini" data-action="editLeave" data-id="'+l.id+'">Edit</button>';
+      h += '<button class="mini" data-action="delLeave" data-id="'+l.id+'" style="color:var(--red)">Remove</button></div>';
+    }
+  }
+  h += '<div class="lrow"><div class="grow"><div class="rl">Assigning work to someone who is off shows a warning.</div></div><button class="mini" data-action="addLeave">+ Add leave</button></div>';
+  h += '</div>';
+  return h;
+}
 
+export function openLeaveModal(id){
+  const l = id ? (state.leave||[]).find(x=>x.id===id) : null;
+  const people = (state.crew||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
+  let b = '<div class="sheet-hd"><h3>'+(l?"Edit leave":"Add leave")+'</h3><button data-action="closeModal">×</button></div><div class="sheet-bd">';
+  b += '<div class="field"><label for="lv_person">Person</label><select id="lv_person">';
+  for(const p of people) b += '<option value="'+p.id+'"'+(l&&l.profileId===p.id?" selected":"")+'>'+esc(p.name)+'</option>';
+  b += '</select></div>';
+  b += '<div class="fieldrow"><div class="field"><label for="lv_start">From</label><input type="date" id="lv_start" value="'+esc(l?l.startsOn:ymd(new Date()))+'"></div>';
+  b += '<div class="field"><label for="lv_end">To</label><input type="date" id="lv_end" value="'+esc(l?l.endsOn:ymd(new Date()))+'"></div></div>';
+  b += '<div class="field"><label for="lv_kind">Type</label><select id="lv_kind">';
+  for(const [k,label] of LEAVE_KINDS) b += '<option value="'+k+'"'+(l&&l.kind===k?" selected":"")+'>'+label+'</option>';
+  b += '</select></div>';
+  b += '<div class="field"><label for="lv_note">Note</label><input id="lv_note" value="'+esc(l?l.note:"")+'" placeholder="Optional"></div>';
+  b += '<div id="lvMsg" class="authmsg error" role="alert"></div></div>';
+  b += '<div class="sheet-ft"><button class="btn lite" data-action="closeModal">Cancel</button><button class="btn brass" data-action="saveLeave" data-id="'+(l?l.id:"")+'">Save</button></div>';
+  showSheet(b, "#lv_person");
+}
+
+export function saveLeave(id){
+  const msg = (t) => { const el = document.getElementById("lvMsg"); if(el) el.textContent = t; };
+  const profileId = document.getElementById("lv_person").value;
+  const startsOn = document.getElementById("lv_start").value;
+  const endsOn = document.getElementById("lv_end").value || startsOn;
+  const kind = document.getElementById("lv_kind").value;
+  const note = document.getElementById("lv_note").value.trim();
+  if(!profileId){ msg("Choose a person."); return; }
+  if(!startsOn){ msg("Choose a start date."); return; }
+  if(endsOn < startsOn){ msg("The end date can't be before the start date."); return; }
+  state.leave = state.leave || [];
+  let row = id ? state.leave.find(x=>x.id===id) : null;
+  if(row) Object.assign(row, { profileId, startsOn, endsOn, kind, note });
+  else { row = { id:newId(), profileId, startsOn, endsOn, kind, note }; state.leave.push(row); }
+  closeModal(); render();
+}
+
+export let deferredPrompt = null;
 export function isStandalone(){ return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }
 
 export function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent); }

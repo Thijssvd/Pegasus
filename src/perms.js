@@ -14,9 +14,11 @@ const MANAGER_ONLY = new Set(("newSop editSop saveSop delSop doDelSop newSopForA
   "pickPhoto delPhoto doDelPhoto newWork editWork saveWork woAdvance woSignOff doWoSignOff woDelete doWoDelete approveTask rejectTask " +
   "resolveFinding reopenFinding delFinding doDelFinding findingToWork readyStart readySignOff doReadySignOff setStatus renameYacht doRenameYacht " +
   "addTrip editTrip saveTrip delTrip doDelTrip " +
-  "carryTask skipTask doSkipTask generateTasks " +
+  "carryTask skipTask doSkipTask generateTasks doRejectTask " +
+  "addLeave saveLeave delLeave doDelLeave editLeave " +
   "clearWeekTasks doClearWeekTasks delTask doDelTask export import reset doReset").split(" "));
-const STAFF = new Set(("cycle note doNote editTask doEditTask addTask doAddTask assign newFinding saveFinding readyToggle woPhoto woDelPhoto").split(" "));
+const STAFF = new Set(("cycle note doNote editTask doEditTask addTask doAddTask assign newFinding saveFinding readyToggle woPhoto woDelPhoto " +
+  "tickStep addTaskComment flagTask doFlagTask").split(" "));
 // Shown but disabled (rather than hidden) when not allowed, so the layout stays readable.
 const KEEP_DISABLED = new Set(["cycle", "assign", "setStatus", "readyToggle"]);
 

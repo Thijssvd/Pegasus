@@ -68,6 +68,38 @@ export function isOverdue(t, ds){
   return t.date < ds && (t.status==="todo" || t.status==="doing" || t.status==="flagged");
 }
 
+export function stepProgress(t){
+  const s = (t && t.steps) || [];
+  return { done:s.filter(x=>x.done).length, total:s.length };
+}
+
+export function toggleTaskStep(t, i){
+  if(!t || !Array.isArray(t.steps) || !t.steps[i]) return false;
+  t.steps[i].done = !t.steps[i].done;
+  return true;
+}
+
+export function tasksForPerson(personId){
+  return (state.tasks || []).filter(t => t.assignee === personId);
+}
+
+const STATUS_ORDER = { doing:0, flagged:1, todo:2, done:3, skipped:4 };
+const byStatus = (a,b) => (STATUS_ORDER[a.status] ?? 9) - (STATUS_ORDER[b.status] ?? 9) || a.date.localeCompare(b.date);
+
+// The sections of the "My tasks" screen for one person.
+export function mySections(personId, todayDs){
+  const mine = personId ? tasksForPerson(personId) : [];
+  const open = (t) => t.status!=="done" && t.status!=="skipped";
+  const weekEnd = ymd(addDays(parseYmd(todayDs), 7));
+  return {
+    overdue: mine.filter(t=>isOverdue(t, todayDs)).sort((a,b)=>a.date.localeCompare(b.date)),
+    today: mine.filter(t=>t.date===todayDs && open(t)).sort(byStatus),
+    upcoming: mine.filter(t=>t.date>todayDs && t.date<=weekEnd && open(t)).sort(byStatus),
+    doneToday: mine.filter(t=>t.date===todayDs && t.status==="done").sort((a,b)=>String(b.completedAt).localeCompare(String(a.completedAt))),
+    flagged: mine.filter(t=>t.status==="flagged" && t.date>=todayDs),
+  };
+}
+
 // "Carry to today" copies an overdue task to today and closes the original as
 // skipped, so there is exactly one open task and the history keeps the date.
 export function carryTaskToToday(t){
@@ -153,7 +185,11 @@ export function taskCard(t, opts){
   const overdue = opts.overdue || isOverdue(t, todayDs);
   const y = yachtById(t.yachtId);
   const s = t.sopId ? state.sops.find(x=>x.id===t.sopId) : null;
-  const meta = (s?esc(freqShort(s))+" · ":"")+esc(t.category)+(t.dur?" · "+t.dur+"m":"")+" · "+esc(y?y.name:"");
+  const pr = stepProgress(t);
+  const due = t.dueAt ? " · due "+String(t.dueAt).slice(11,16) : "";
+  const prio = t.priority && t.priority!=="normal" ? " · "+t.priority : "";
+  const stepTxt = pr.total ? " · "+pr.done+"/"+pr.total+" steps" : "";
+  const meta = (s?esc(freqShort(s))+" · ":"")+esc(t.category)+(t.dur?" · "+t.dur+"m":"")+" · "+esc(y?y.name:"")+due+prio+stepTxt;
   let h = '<article class="task st-'+t.status+(overdue?" overdue":"")+'">';
   h += '<button class="stbtn" data-action="cycle" data-id="'+t.id+'" title="Change status" aria-label="Status: '+t.status+'">'+stIcon(t.status)+'</button>';
   h += '<div class="tinfo"><div class="tname">'+esc(t.title)+'</div><div class="tmeta">'+meta+'</div>';
@@ -165,6 +201,7 @@ export function taskCard(t, opts){
   if(t.note) h += '<div class="tnote">'+esc(t.note)+'</div>';
   h += '</div>';
   h += '<div class="tctl"><select data-action="assign" data-id="'+t.id+'" title="Assign to" aria-label="Assign crew">'+crewOptions(t.assignee)+'</select>';
+  h += '<button class="mini" data-action="openTask" data-id="'+t.id+'" title="Open task">Open</button>';
   h += '<button class="mini" data-action="note" data-id="'+t.id+'" title="Add note" aria-label="Add note">Note</button>';
   h += '<button class="mini" data-action="editTask" data-id="'+t.id+'" title="Edit task" aria-label="Edit task">Edit</button>';
   if(overdue) h += '<button class="mini" data-action="carryTask" data-id="'+t.id+'" title="Copy to today">Carry to today</button>';

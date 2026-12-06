@@ -52,7 +52,7 @@ src/photos.js         photo storage on the device
 src/assistant.js      AI assistant
 src/events.js         button and keyboard handling
 src/render.js         draws the current tab
-src/views/*.js        one file per tab (today, trips, week, watch, work, areas, sops, overview, settings)
+src/views/*.js        one file per tab (today, mytasks, trips, week, watch, work, areas, sops, overview, settings)
 src/ui/*.js           dialogs and search
 src/lib/*.js          pure helpers (dates, schedule rules); no screen code
 src/data/seed.js      demo data and data upgrades

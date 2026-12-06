@@ -16,9 +16,10 @@ import { addDays, parseYmd, ymd } from "./lib/util.js";
 import {
   yachtFromDb, yachtToDb, areaFromDb, areaToDb, sopFromDb, sopToDb, taskFromDb, taskToDb,
   findingFromDb, findingToDb, workOrderFromDb, workOrderToDb, readinessFromDb, readinessToDb,
-  tripFromDb, tripToDb, crewFromProfile, changedColumns,
+  tripFromDb, tripToDb, leaveFromDb, leaveToDb, commentFromDb, crewFromProfile, changedColumns,
 } from "./lib/mappers.js";
 import { refreshYachtsForTrips } from "./lib/trips.js";
+import { currentUser } from "./auth.js";
 
 const READINESS_TEMPLATE = "Guest readiness";
 const WINDOW_DAYS = 42;          // tasks loaded around today; more is fetched when you browse further
@@ -79,6 +80,7 @@ const COLLS = [
   { key: "areas", table: "areas", list: (s) => s.areas, toDb: areaToDb },
   { key: "sops", table: "sops", list: (s) => s.sops, toDb: sopToDb },
   { key: "trips", table: "trips", list: (s) => s.trips, toDb: tripToDb },
+  { key: "leave", table: "leave", list: (s) => s.leave, toDb: leaveToDb },
   { key: "tasks", table: "tasks", list: (s) => s.tasks, toDb: taskToDb },
   { key: "workOrders", table: "work_orders", list: (s) => s.workOrders, toDb: workOrderToDb },
   { key: "findings", table: "findings", list: (s) => s.findings, toDb: findingToDb },
@@ -145,12 +147,13 @@ export async function loadAll() {
   const today = new Date();
   const from = range.from || ymd(addDays(today, -WINDOW_DAYS));
   const to = range.to || ymd(addDays(today, WINDOW_DAYS));
-  const [profiles, yachts, areas, sops, trips, findings, wos, photos, templates, runRows, tasks] = await Promise.all([
+  const [profiles, yachts, areas, sops, trips, leave, findings, wos, photos, templates, runRows, tasks] = await Promise.all([
     q(supabase.from("profiles").select("id, full_name, email, role, active, color")),
     q(supabase.from("yachts").select("*").eq("archived", false).order("sort")),
     fetchAll(() => supabase.from("areas").select("*").order("sort")),
     fetchAll(() => supabase.from("sops").select("*").eq("active", true)),
     fetchAll(() => supabase.from("trips").select("*")),
+    fetchAll(() => supabase.from("leave").select("*")),
     fetchAll(() => supabase.from("findings").select("*").order("created_at", { ascending: false })),
     fetchAll(() => supabase.from("work_orders").select("*")),
     fetchAll(() => supabase.from("photos").select("id, storage_path, kind, area_id, work_order_id, uploaded_by")),
@@ -164,7 +167,8 @@ export async function loadAll() {
   const next = {
     yachts: yachts.map(yachtFromDb), crew: [], people: {}, areas: areas.map(areaFromDb), sops: sops.map(sopFromDb),
     tasks: tasks.map(taskFromDb), findings: [], workOrders: wos.map(workOrderFromDb), readiness: {},
-    readinessTemplate: tpl ? tpl.items : [], readinessTemplateId: tpl ? tpl.id : null, trips: [],
+    readinessTemplate: tpl ? tpl.items : [], readinessTemplateId: tpl ? tpl.id : null,
+    trips: [], leave: leave.map(leaveFromDb), comments: [],
     meta: {}, watchRoster: {}, walks: {}, watchDuties: [], watchDutyDone: {}, deletedTaskIds: {},
     assistant: { messages: [], settings: { provider: "mock", model: "", key: "" } },
   };
@@ -331,6 +335,7 @@ function mergeRow(collKey, row) {
   else if (collKey === "sops") rec = sopFromDb(row);
   else if (collKey === "findings") rec = findingFromDb(row, ((state.areas.find((a) => a.id === row.area_id) || {}).name) || "");
   else if (collKey === "workOrders") rec = workOrderFromDb(row);
+  else if (collKey === "leave") rec = leaveFromDb(row);
   else return;
   const list = c.list(state);
   const i = list.findIndex((x) => x.id === rec.id);
@@ -356,6 +361,7 @@ function removeRow(collKey, id) {
   else if (collKey === "findings") state.findings = state.findings.filter((x) => x.id !== id);
   else if (collKey === "workOrders") state.workOrders = state.workOrders.filter((x) => x.id !== id);
   else if (collKey === "trips") { state.trips = (state.trips || []).filter((x) => x.id !== id); refreshYachtsForTrips(state); }
+  else if (collKey === "leave") state.leave = (state.leave || []).filter((x) => x.id !== id);
   if (c) snap.delete(sk(collKey, id));
 }
 
@@ -377,6 +383,7 @@ function refetchSoon(kind) {
 function onChange(payload) {
   if (!active || !state) return;
   const table = payload.table;
+  if (table === "task_comments") { notifyComments(payload); return; }
   if (table === "profiles" || table === "photos") { refetchSoon(table); return; }
   if (table === "checklist_runs") {
     const row = payload.new && payload.new.id ? payload.new : null;
@@ -457,6 +464,50 @@ if (typeof window !== "undefined") {
   document.addEventListener("visibilitychange", () => {
     if (active && document.visibilityState === "visible" && Date.now() - lastLoadAt > 60000) reload();
   });
+}
+
+// ---------------------------------------------------------------------------
+// Task comments (loaded on demand for the open task)
+// ---------------------------------------------------------------------------
+const commentWatchers = new Map();   // task id -> Set(callback)
+function notifyComments(payload) {
+  const id = (payload.new && payload.new.task_id) || (payload.old && payload.old.task_id);
+  const set = id && commentWatchers.get(id);
+  if (set) for (const cb of set) { try { cb(); } catch (e) { /* ignore */ } }
+}
+export function watchTaskComments(taskId, cb) {
+  if (!commentWatchers.has(taskId)) commentWatchers.set(taskId, new Set());
+  commentWatchers.get(taskId).add(cb);
+  return () => {
+    const set = commentWatchers.get(taskId);
+    if (!set) return;
+    set.delete(cb);
+    if (!set.size) commentWatchers.delete(taskId);
+  };
+}
+
+export async function listComments(taskId) {
+  if (!active) {
+    return (state.comments || [])
+      .filter((c) => c.taskId === taskId)
+      .sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  }
+  const { data, error } = await supabase.from("task_comments").select("*").eq("task_id", taskId).order("created_at");
+  if (error) throw error;
+  return (data || []).map(commentFromDb);
+}
+
+export async function addComment(taskId, body) {
+  const text = String(body || "").trim().slice(0, 2000);
+  if (!text) return listComments(taskId);
+  if (!active) {
+    state.comments = state.comments || [];
+    state.comments.push({ id: newId(), taskId, authorId: (currentUser() || {}).id || "c0", body: text, at: new Date().toISOString() });
+    return listComments(taskId);
+  }
+  const { error } = await supabase.from("task_comments").insert({ task_id: taskId, body: text });
+  if (error) throw error;
+  return listComments(taskId);
 }
 
 // ---------------------------------------------------------------------------

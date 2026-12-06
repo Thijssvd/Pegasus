@@ -110,6 +110,7 @@ export function taskFromDb(r) {
     dueAt: r.due_time ? r.date + "T" + time5(r.due_time) : null, title: r.title, category: r.category, priority: r.priority || "normal",
     dur: r.duration_min || 0, assignee: r.assignee_id || null, status: r.status, flagReason: r.flag_reason || "", skipReason: r.skip_reason || "",
     steps: r.steps || [], note: r.note || "", requiresApproval: !!r.requires_signoff, approvalStatus: r.signoff_status || "none",
+    signoffNote: r.signoff_note || "",
     signedOffBy: r.signed_off_by || null, signedOffAt: r.signed_off_at || null,
     startedAt: r.started_at || null, completedAt: r.completed_at || null, completedBy: r.completed_by || null,
     actualMins: started && completed ? Math.max(1, Math.round((completed - started) / 60000)) : null,
@@ -123,6 +124,7 @@ export function taskToDb(t) {
     priority: t.priority || "normal", duration_min: Number(t.dur) || 0, assignee_id: t.assignee || null, status: t.status || "todo",
     flag_reason: t.flagReason || "", skip_reason: t.skipReason || "", steps: t.steps || [], note: t.note || "",
     requires_signoff: !!t.requiresApproval, signoff_status: t.approvalStatus || "none",
+    signoff_note: t.signoffNote || "",
     started_at: iso(t.startedAt), completed_at: iso(t.completedAt), source: t.source || "manual",
   };
 }
@@ -175,6 +177,19 @@ export function readinessToDb(run, yachtName) {
     items: (run.items || []).map((it) => ({ text: it.label, done: !!it.done, ok: it.done ? true : null, note: "", done_by: it.doneBy || null, done_at: it.done ? iso(it.doneAt || Date.now()) : null })),
     signed_off_by: run.signedOffBy || null, signed_off_at: iso(run.signedOffAt),
   };
+}
+
+// ---- task comments ----
+export function commentFromDb(r) {
+  return { id: r.id, taskId: r.task_id, authorId: r.author_id || null, body: r.body || "", at: r.created_at || null };
+}
+
+// ---- leave ----
+export function leaveFromDb(r) {
+  return { id: r.id, profileId: r.profile_id, startsOn: r.starts_on, endsOn: r.ends_on, kind: r.kind || "leave", note: r.note || "" };
+}
+export function leaveToDb(l) {
+  return { id: l.id, profile_id: l.profileId, starts_on: l.startsOn, ends_on: l.endsOn, kind: l.kind || "leave", note: l.note || "" };
 }
 
 // ---- people ----

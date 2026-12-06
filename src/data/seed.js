@@ -164,7 +164,7 @@ export function seed(){
       {id:"journey",name:"The Journey",color:YCOLORS[1],status:"in-guests",baseStatus:"in_season",guestsAboard:true,nextArrival:""},
       {id:"alexa",name:"Alexa",color:YCOLORS[2],status:"in-guests",baseStatus:"in_season",guestsAboard:true,nextArrival:""}
     ],
-    crew, sops, tasks:[], meta:{lastExport:null}, trips:[],
+    crew, sops, tasks:[], meta:{lastExport:null}, trips:[], leave:[], comments:[],
     watchRoster:{}, walks:{}, findings:[], areas:buildAreas(),
     workOrders:[], readiness:{}, readinessTemplate:defaultReadinessItems(),
     watchDuties:[], watchDutyDone:{}, deletedTaskIds:{},

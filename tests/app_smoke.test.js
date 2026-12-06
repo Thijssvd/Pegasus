@@ -9,7 +9,7 @@ import { resolve } from "node:path";
 
 const ROOT = resolve(__dirname, "..");
 
-const TABS = ["today", "watch", "week", "trips", "work", "areas", "sops", "overview", "settings"];
+const TABS = ["today", "mytasks", "watch", "week", "trips", "work", "areas", "sops", "overview", "settings"];
 const errors = [];
 
 describe("tracked source files", () => {
@@ -110,6 +110,35 @@ describe("app smoke test", () => {
     const after = JSON.parse(localStorage.getItem(KEY));
     expect(after.tasks.find((t) => t.id === "t_overdue_test").status).toBe("skipped");
     expect(after.tasks.some((t) => t.source === "manual" && t.title === "Missed test task" && t.status === "todo")).toBe(true);
+  });
+
+  it("opens a task sheet, ticks a step and adds a comment", async () => {
+    const KEY = "pegasus_interior_ops_v1";
+    const store = await import("../src/store.js");
+    const task = store.state.tasks.find((t) => (t.steps || []).length);
+    expect(task).toBeTruthy();
+
+    store.setUi({ ...store.ui, tab: "today", crew: "all", yacht: "all", date: task.date });
+    const { render } = await import("../src/render.js");
+    render();
+    const open = document.querySelector('[data-action="openTask"][data-id="' + task.id + '"]');
+    expect(open).toBeTruthy();
+    open.click();
+
+    const sheet = document.getElementById("sheet");
+    const box = sheet.querySelector('[data-action="tickStep"]');
+    expect(box).toBeTruthy();
+    box.click();
+    expect(store.state.tasks.find((t) => t.id === task.id).steps[0].done).toBe(true);
+
+    document.getElementById("tc_body").value = "Smoke comment";
+    sheet.querySelector('[data-action="addTaskComment"]').click();
+    await new Promise((r) => setTimeout(r, 30));
+    expect(document.getElementById("taskComments").textContent).toContain("Smoke comment");
+    const after = JSON.parse(localStorage.getItem(KEY));
+    expect(after.tasks.find((t) => t.id === task.id).steps[0].done).toBe(true);
+    expect(after.comments.some((c) => c.taskId === task.id && c.body === "Smoke comment")).toBe(true);
+    sheet.querySelector('[data-action="closeModal"]').click();
   });
 
   it("asks for confirmation before removing a photo", () => {

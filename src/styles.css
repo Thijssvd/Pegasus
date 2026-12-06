@@ -515,3 +515,29 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .tripcell.today{box-shadow:0 0 0 2px var(--brass) inset}
 @media(max-width:760px){.tripstrip{grid-template-columns:repeat(7,minmax(0,1fr))}}
 
+
+/* ---- My tasks, task sheet, comments ---- */
+.mytasks{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.mytask{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line2);border-radius:var(--radius-md);padding:10px 12px;cursor:pointer;transition:all var(--fast) var(--ease)}
+.mytask:hover{box-shadow:var(--shadow-sm)}
+.mytask.st-doing{border-left-color:var(--amber);background:var(--amber-bg)}
+.mytask.st-done{border-left-color:var(--green);background:var(--green-bg);opacity:.9}
+.mytask.st-flagged{border-left-color:var(--red);background:var(--gray-bg)}
+.mytask.overdue{border-left-color:var(--red)}
+.mytask .tinfo{flex:1;min-width:0}
+.mytask .tname{font-weight:600;font-size:14px;color:var(--ink-strong)}
+.mytask .tmeta{font-size:12px;color:var(--ink-muted);margin-top:2px}
+.mytask .mini{min-height:40px}
+.tagrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0 10px}
+.stepscheck{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.stepcheck{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--ink2);padding:6px 0;border-bottom:1px solid var(--line)}
+.stepcheck input{width:20px;height:20px;margin-top:1px}
+.comments{margin-bottom:10px}
+.comment{padding:8px 0;border-bottom:1px solid var(--line)}
+.comment .cmeta{font-size:11px;color:var(--ink-muted);margin-bottom:2px}
+.comment .cbody{font-size:13px;color:var(--ink2);white-space:pre-wrap}
+.comment-form{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}
+.comment-form textarea{flex:1;min-height:52px;border:1px solid var(--line2);border-radius:9px;padding:8px 10px;font:inherit;font-size:14px}
+.leavebanner{background:var(--amber-bg);border:1px solid var(--amber);color:var(--ink-strong);border-radius:var(--radius-md);padding:10px 12px;font-size:13px;margin-top:6px}
+@media(max-width:760px){.mytask{padding:12px}.mytask .mini{min-height:44px}}
+

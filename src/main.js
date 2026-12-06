@@ -27,7 +27,7 @@ function loadLocalData(){
   ensureWeek(parseYmd(ui.date));
 }
 
-const TABS = ["today","watch","week","trips","work","areas","sops","overview","settings"];
+const TABS = ["today","mytasks","watch","week","trips","work","areas","sops","overview","settings"];
 const hashTab = (location.hash||"").replace("#","");
 if(TABS.indexOf(hashTab)>=0) ui.tab = hashTab;
 
@@ -39,7 +39,8 @@ function showLoading(text){
 
 // Nothing is shown until the person is signed in (or in local development mode).
 startAuth({
-  async onSignedIn(){
+  async onSignedIn(profile){
+    if(profile && profile.role==="crew" && !location.hash) ui.tab = "mytasks";
     updateUserChip();
     showLoading("Loading the fleet…");
     try{

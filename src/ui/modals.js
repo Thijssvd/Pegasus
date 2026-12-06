@@ -4,6 +4,7 @@ import { isManagerRole } from "../perms.js";
 import { render } from "../render.js";
 import { findTask, state, ui } from "../store.js";
 import { crewOptions } from "../tasks.js";
+import { warnIfOnLeave } from "../leave.js";
 
 export function dataAttrs(obj){
   let s = "";
@@ -67,6 +68,7 @@ export function addManualTask(){
   b += '</select></div><div class="field"><label for="at_date">Date</label><input type="date" id="at_date" value="'+esc(ui.date)+'"></div></div>';
   b += '<div class="fieldrow"><div class="field"><label for="at_assign">Assign to</label><select id="at_assign">'+crewOptions(null)+'</select></div>';
   b += '<div class="field"><label for="at_prio">Priority</label><select id="at_prio"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></div></div>';
+  b += '<div class="field"><label for="at_time">Due time (optional)</label><input type="time" id="at_time"></div>';
   b += '<div id="atMsg" class="authmsg error" role="alert"></div></div>';
   b += '<div class="sheet-ft"><button class="btn lite" data-action="closeModal">Cancel</button><button class="btn brass" data-action="doAddTask">Add task</button></div>';
   showSheet(b, "#im_value");
@@ -80,8 +82,12 @@ export function doAddTask(){
   const yid = ysel ? ysel.value : (ui.yacht==="all" ? "" : ui.yacht);
   if(!yid){ msg("Choose the yacht."); return; }
   const date = (document.getElementById("at_date")||{}).value || ui.date;
-  state.tasks.push({id:newId(),sopId:null,yachtId:yid,date:date,title:title,category:"Other",dur:0,priority:(document.getElementById("at_prio")||{}).value||"normal",assignee:(document.getElementById("at_assign")||{}).value||null,status:"todo",note:"",completedAt:null,source:"manual",steps:[]});
+  const assignee = (document.getElementById("at_assign")||{}).value||null;
+  const prio = (document.getElementById("at_prio")||{}).value||"normal";
+  const time = (document.getElementById("at_time")||{}).value||"";
+  state.tasks.push({id:newId(),sopId:null,yachtId:yid,date:date,title:title,category:"Other",dur:0,priority:prio,assignee:assignee,status:"todo",note:"",completedAt:null,dueAt: time ? date+"T"+time : null,source:"manual",steps:[]});
   closeModal(); render();
+  if(assignee) warnIfOnLeave(assignee, date);
 }
 
 export function openTaskModal(id){
@@ -95,6 +101,9 @@ export function openTaskModal(id){
   b += '<div class="field"><label>Date</label><input type="date" id="et_date" value="'+esc(t.date||"")+'"></div>';
   b += '</div>';
   b += '<div class="field"><label>Assign to</label><select id="et_assign">'+crewOptions(t.assignee)+'</select></div>';
+  b += '<div class="fieldrow"><div class="field"><label>Priority</label><select id="et_prio">';
+  for(const [v,l] of [["normal","Normal"],["high","High"],["low","Low"]]) b += '<option value="'+v+'"'+((t.priority||"normal")===v?" selected":"")+'>'+l+'</option>';
+  b += '</select></div><div class="field"><label>Due time</label><input type="time" id="et_time" value="'+esc(t.dueAt?String(t.dueAt).slice(11,16):"")+'"></div></div>';
   b += '<div class="field"><label>Note</label><textarea id="et_note" placeholder="Optional note">'+esc(t.note||"")+'</textarea></div>';
   b += '</div><div class="sheet-ft"><button class="btn lite" data-action="closeModal">Cancel</button>';
   b += '<button class="btn brass" data-action="doEditTask" data-id="'+t.id+'">Save</button></div>';
@@ -109,6 +118,10 @@ export function doEditTask(id){
   t.yachtId = document.getElementById("et_yacht").value;
   t.date = document.getElementById("et_date").value || t.date;
   t.assignee = document.getElementById("et_assign").value || null;
+  t.priority = (document.getElementById("et_prio")||{}).value || "normal";
+  const time = (document.getElementById("et_time")||{}).value || "";
+  t.dueAt = time ? t.date + "T" + time : null;
   t.note = document.getElementById("et_note").value.trim();
   closeModal(); render();
+  if(t.assignee) warnIfOnLeave(t.assignee, t.date);
 }
