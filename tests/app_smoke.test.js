@@ -126,6 +126,11 @@ describe("app smoke test", () => {
     open.click();
 
     const sheet = document.getElementById("sheet");
+    const claim = sheet.querySelector('[data-action="claimTask"]');
+    if (claim) {
+      claim.click();
+      expect(store.state.tasks.find((t) => t.id === task.id).assignee).toBe("c0");
+    }
     const box = sheet.querySelector('[data-action="tickStep"]');
     expect(box).toBeTruthy();
     box.click();

@@ -2,6 +2,17 @@
 
 All notable changes to Pegasus. Newest first.
 
+## 2026-12-06 — Decisions settled; crew can claim unassigned work
+### Added
+- **Crew can claim unassigned tasks** from My tasks ("Available to claim") or from the task sheet. The claim records who took it; the manager can reassign.
+### Decisions
+- Email notifications and report emails are **deferred** until a verified sending domain exists; **push** will be built first.
+- Stay on `pegasus-interior.netlify.app` for now; custom domain optional later.
+- Sign-off is per SOP, default on for turnovers, deep cleans and guest readiness.
+- Weekly reports go to the owner + an external office email (address to come).
+- Reuse the existing real area lists for YTL Princess, The Journey and Alexa; Moonraker areas to be supplied before go-live.
+- Do not deploy yet: push/deploy after step 9.
+
 ## 2026-12-06 — Step 8: daily walkthrough and findings
 ### Added
 - **Daily walkthrough** routine: one shared SOP, one task per boat per day at 09:00 with a "log any finding" step. Added by migration 0010 (only when missing) and in the local demo seed.

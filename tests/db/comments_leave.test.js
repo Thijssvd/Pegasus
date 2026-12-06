@@ -58,6 +58,12 @@ describe("flag and sign-off", () => {
     expect(r.rows[0]).toEqual({ status: "flagged", flag_reason: "no supplies" });
   });
 
+  it("crew can claim an unassigned task", async () => {
+    const t = await pick("select id from public.tasks where assignee_id is null limit 1");
+    const r = await as("crew", (q) => q("update public.tasks set assignee_id = $1 where id = $2 returning assignee_id", [ids.crew, t.id]));
+    expect(r.rows[0].assignee_id).toBe(ids.crew);
+  });
+
   it("crew cannot sign off; a manager signs off with a note", async () => {
     const t = await pick("select id from public.tasks where requires_signoff limit 1");
     await expect(as("crew", (q) => q("update public.tasks set signoff_status = 'approved' where id = $1", [t.id])))

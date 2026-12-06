@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { mySections, tasksForPerson, toggleTaskStep, stepProgress } from "../src/tasks.js";
+import { mySections, tasksForPerson, toggleTaskStep, stepProgress, availableTasks, claimTask } from "../src/tasks.js";
 import { withState } from "./helpers/app.js";
 import { addDays, ymd } from "../src/lib/util.js";
 
@@ -48,6 +48,32 @@ describe("my tasks", () => {
       expect(s.today).toEqual([]);
       expect(s.upcoming).toEqual([]);
     });
+  });
+});
+
+describe("claiming unassigned work", () => {
+  it("lists unassigned tasks from today to the next week", () => {
+    const tasks = [
+      task({ id: "free", assignee: null, date: today() }),
+      task({ id: "tomorrow", assignee: null, date: dayOffset(1) }),
+      task({ id: "far", assignee: null, date: dayOffset(20) }),
+      task({ id: "past", assignee: null, date: dayOffset(-2) }),
+      task({ id: "taken", assignee: "p2", date: today() }),
+      task({ id: "done", assignee: null, date: today(), status: "done" }),
+    ];
+    withState(st(tasks), () => {
+      expect(availableTasks(today()).map((t) => t.id)).toEqual(["free", "tomorrow"]);
+    });
+  });
+
+  it("claims an unassigned task once", () => {
+    const t = task({ id: "free", assignee: null });
+    expect(claimTask(t, "p1")).toBe(true);
+    expect(t.assignee).toBe("p1");
+    expect(claimTask(t, "p2")).toBe(false);   // already taken
+    expect(t.assignee).toBe("p1");
+    const done = task({ id: "d", assignee: null, status: "done" });
+    expect(claimTask(done, "p1")).toBe(false);
   });
 });
 

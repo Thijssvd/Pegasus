@@ -10,10 +10,11 @@ import { currentUser } from "./auth.js";
 import { deletePhoto, friendlyError, generateTasksNow, isCloud, reload, toast } from "./cloud.js";
 import { newId } from "./lib/ids.js";
 import { can } from "./perms.js";
-import { ensureWeek, reconcileYacht, carryTaskToToday, toggleTaskStep } from "./tasks.js";
+import { ensureWeek, reconcileYacht, carryTaskToToday, toggleTaskStep, claimTask } from "./tasks.js";
 import { warnIfOnLeave } from "./leave.js";
 import { addManualTask, closeModal, doAddTask, doEditTask, openConfirmModal, openCrewModal, openInputModal, openTaskModal, saveCrew } from "./ui/modals.js";
 import { openTaskSheet, postTaskComment, refreshTaskSheet } from "./ui/taskSheet.js";
+import { myPersonId } from "./views/mytasks.js";
 import { openSearch, renderSearchResults } from "./ui/search.js";
 import { areaOptions, openAreaModal, saveArea } from "./views/areas.js";
 import { installPrompt, openLeaveModal, saveLeave } from "./views/settings.js";
@@ -119,6 +120,7 @@ export function initEvents(){
     else if(a==="addTask"){ addManualTask(); }
     else if(a==="doAddTask"){ doAddTask(); }
     else if(a==="openTask"){ openTaskSheet(el.dataset.id); }
+    else if(a==="claimTask"){ const t = findTask(el.dataset.id); const me = myPersonId(); if(t && me && claimTask(t, me)){ render(); } else { toast("That task is already taken.", "error"); } }
     else if(a==="tickStep"){ const t = findTask(el.dataset.id); if(t && toggleTaskStep(t, parseInt(el.dataset.step,10))){ render(); } }
     else if(a==="addTaskComment"){
       const id = el.dataset.id;
@@ -255,7 +257,7 @@ export function initEvents(){
     else if(a==="import"){ if(!isCloud()) importData(); }
     else if(a==="reset"){ openConfirmModal({title:"Reset data", message:"Reset ALL data to the starter library? This cannot be undone.", action:"doReset", danger:true, confirmLabel:"Reset"}); }
     else if(a==="doReset"){ if(isCloud()) return; setState(seed()); setUi({tab:"today",yacht:"all",crew:"all",freq:"all",date:ymd(new Date())}); ensureAreasState(); normalizeSopsAndTasks(); ensureWeek(parseYmd(ui.date)); closeModal(); render(); }
-    if(a==="cycle" || a==="tickStep" || a==="approveTask") refreshTaskSheet();
+    if(a==="cycle" || a==="tickStep" || a==="approveTask" || a==="claimTask") refreshTaskSheet();
   });
   document.addEventListener("change",e=>{
     const el = e.target.closest("[data-action]");

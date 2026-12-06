@@ -2,8 +2,8 @@
 import { currentProfile, isLocalMode } from "../auth.js";
 import { esc, fmtDate, ymd } from "../lib/util.js";
 import { leaveFor, leaveKindLabel } from "../lib/leave.js";
-import { mySections, stIcon, stepProgress } from "../tasks.js";
-import { personName, state, yachtById } from "../store.js";
+import { availableTasks, mySections, stIcon, stepProgress } from "../tasks.js";
+import { personName, state, ui, yachtById } from "../store.js";
 
 export function myPersonId() {
   const p = currentProfile();
@@ -41,6 +41,13 @@ function card(t, todayDs) {
   return h;
 }
 
+function availableCard(t) {
+  return '<article class="mytask st-todo" data-action="openTask" data-id="' + t.id + '">' +
+    '<div class="tinfo"><div class="tname">' + esc(t.title) + '</div><div class="tmeta">' + meta(t) + "</div>" +
+    '<div class="tagrow" style="margin-top:4px"><span class="tag">Unassigned</span></div></div>' +
+    '<button class="mini" data-action="claimTask" data-id="' + t.id + '">Claim</button></article>';
+}
+
 function section(title, tasks, emptyText, todayDs) {
   let h = '<div class="sectitle">' + esc(title) + (tasks.length ? " · " + tasks.length : "") + "</div>";
   if (!tasks.length) return h + '<div class="empty" style="margin-bottom:16px">' + esc(emptyText) + "</div>";
@@ -52,6 +59,7 @@ export function viewMyTasks() {
   if (!id) return '<div class="empty">Sign in to see your tasks.</div>';
   const todayDs = ymd(new Date());
   const s = mySections(id, todayDs);
+  const avail = availableTasks(todayDs).filter(t => ui.yacht === "all" || t.yachtId === ui.yacht);
   const onLeave = leaveFor(state.leave, id, todayDs);
   const mine = s.overdue.length + s.today.length + s.upcoming.length;
 
@@ -61,12 +69,16 @@ export function viewMyTasks() {
   if (onLeave) h += '<div class="leavebanner">You are on ' + esc(leaveKindLabel(onLeave.kind)) + " today" + (onLeave.note ? ": " + esc(onLeave.note) : "") + ".</div>";
   h += "</div>";
 
-  if (!s.overdue.length && !s.today.length && !s.upcoming.length) {
+  if (!s.overdue.length && !s.today.length && !s.upcoming.length && !avail.length) {
     h += '<div class="empty">Nothing is assigned to you. <button class="btn lite sm" data-action="tab" data-tab="today">See the whole fleet</button></div>';
   } else {
     h += section("Overdue", s.overdue, "Nothing overdue.", todayDs);
     h += section("Today", s.today, "Nothing left for today.", todayDs);
     h += section("Next 7 days", s.upcoming, "Nothing planned yet.", todayDs);
+    if (avail.length) {
+      h += '<div class="sectitle">Available to claim · ' + avail.length + "</div>";
+      h += '<div class="mytasks">' + avail.map(availableCard).join("") + "</div>";
+    }
   }
   if (s.doneToday.length) {
     h += '<div class="sectitle">Done today · ' + s.doneToday.length + "</div><div class=\"mytasks done\">";

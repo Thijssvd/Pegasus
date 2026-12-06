@@ -132,11 +132,11 @@ Size: **S** ≈ under a day · **M** ≈ 1–3 days · **L** ≈ 3–5 days of b
 | 7 | **Task experience** (incl. leave): mobile-first **My tasks**; tick SOP steps; priority and due time; comments; **flag a problem**; assign with leave warning; manager **sign-off queue** | L | A stew can do her day in a few taps; flagged tasks come back to you |
 | 8 | **Daily walkthrough + findings**: walkthrough routine per boat with a quick "log finding" button; finding → **assign to crew** or **work order**; photos in Supabase | M | Defects flow from the walkthrough to a fix |
 | 9 | **Trips and turnovers**: checklist templates (owner arrival/departure, charter turnover, rental changeover); runs created automatically (arrival: 2 days before, due on start date; departure/changeover: due on end date); tick, note, **sign off**; record per trip | L | Add a trip → turnover checklists appear on the right dates |
-| 10a | **Notifications — email**: reminders, assigned/flagged, overdue morning summary, **daily digest** and **weekly report** email (Resend) | M | Your inbox tells you what needs attention |
-| 10b | **Notifications — push**: per-device setup; task assigned, flagged, reminder, overdue (iOS: installed to home screen) | L | Phones buzz |
-| 11 | **Reports + viewer dashboard**: weekly fleet summary (per boat and person), turnover record per trip, open defects/work orders; on screen, print/PDF; weekly email; **dedicated read-only viewer landing** | M | A PDF you can send to an owner; the office gets a clean dashboard |
+| 10a | **Notifications — email (deferred)**: reminders, assigned/flagged, overdue morning summary, **daily digest** and **weekly report** email (Resend). **Blocked on a verified domain; owner chose to defer.** | M | Your inbox tells you what needs attention (once a domain exists) |
+| 10b | **Notifications — push (do first)**: per-device setup; task assigned, flagged, reminder, overdue (iOS: installed to home screen) | L | Phones buzz |
+| 11 | **Reports + viewer dashboard**: weekly fleet summary (per boat and person), turnover record per trip, open defects/work orders; on screen and print/PDF; **weekly email once 10a is available**; **dedicated read-only viewer landing** | M | A PDF you can send to an owner; the office gets a clean dashboard |
 | 12 | **Production readiness**: prod project + secrets, domain decision, **tested restore**, error alerts, separate CI job for database + end-to-end tests, offline banner | M | Confidence that production is safe, backed up and monitored |
-| 13 | **Go-live**: create the real fleet (YTL Princess, The Journey, Alexa, Moonraker) and areas, review SOP/turnover content, **Supabase Pro**, monthly export routine, short crew guide | M | Real use starts |
+| 13 | **Go-live**: create the real fleet (YTL Princess, The Journey, Alexa, **Moonraker**) and areas, review SOP/turnover content, **Supabase Pro**, monthly export routine, short crew guide | M | Real use starts |
 
 ### Should-have: right after go-live
 - **Guest/owner profiles** (allergies on trips and turnovers; hidden from viewers).
@@ -183,27 +183,31 @@ Inventory (counts, minimum levels, shopping list, spend per boat) · laundry · 
 | 7 | Overdue: the task **keeps its planned date**. Overdue = `date < today` and still open, shown in an Overdue section. "Carry to today" copies the task. |
 | 8 | Status precedence: a trip covering the date wins; otherwise base status + manual "guests aboard". Overlapping trips are allowed (same-day changeover) and the app warns. |
 | 9 | Retention: completed tasks and signed-off checklists are kept forever; **soft-delete only** (no hard deletes in the app). |
-| 10 | Push stays in the MVP (REQUIREMENTS §12), but **email comes first** (10a) and push follows (10b), both before go-live. |
-| 11 | Email needs a domain verified in Resend. Interim: one-time invite/login links shared by WhatsApp/email (as now). Resolve the domain before 10a. |
+| 10 | Push stays in the MVP and now comes **before** email: 10b push first, 10a email when a verified domain exists. |
+| 11 | **Email deferred** (owner decision, 2026-12-06): no domain yet. Invite/login links stay manual; push can go ahead; email reminders, daily digest and weekly email unlock once a verified domain exists. |
 | 12 | Turnovers: arrival checklists created 2 days before the start date, due on the start date; departure/changeover checklists due on the end date. |
 | 13 | Reminders: only when the manager sets one. |
-| 14 | App URL: stay on the Netlify subdomain during the build; add a domain before go-live if wanted. |
-| 15 | Manager assigns; crew can create tasks for themselves or others. Whether crew may claim unassigned tasks is still open. |
+| 14 | App URL: stay on `pegasus-interior.netlify.app`; a custom domain is optional later. |
+| 15 | Manager assigns; crew can create tasks and **claim unassigned tasks** on any boat; the manager can reassign. |
 | 16 | Offline: online-first, cached app shell + clear "offline / not saved" state; no offline writes. |
+| 17 | Report recipients: owner + an external office email (address to be supplied before email work). |
+| 18 | Sign-off: per SOP; default on for turnovers, deep cleans and guest readiness. |
+| 19 | Real fleet data: reuse the existing real area lists for **YTL Princess, The Journey and Alexa**; the owner supplies **Moonraker** areas before go-live. Starter SOP/turnover content is seeded and edited in the app. |
+| 20 | Deployment: push/deploy after step 9. |
 
 ### Still open
-- **Email domain** (needed for 10a): do you own a domain we can verify in Resend?
-- **Custom domain** for the app before go-live (nice-to-have).
-- **Crew claiming unassigned tasks**: allowed, or does the manager always assign?
-- **Sign-off policy**: which SOPs/turnovers require sign-off (defaults: turnover, deep clean, readiness).
-- **Real fleet data**: cabin/area lists for the four boats (especially Moonraker), and a review of the starter SOP/turnover content.
-- **Report recipients** beyond the owner (viewer accounts? email only?).
+- **External office email address** for weekly reports (needed before email work).
+- **Moonraker cabin/area list** (owner to supply before go-live).
+- **Verified email domain** whenever the owner has one; until then email stays deferred.
+- **Custom domain** for the app — optional, revisit after go-live.
+- **Starter SOP/turnover content review** — defaults seeded; owner edits in the app (not blocking).
 
 ### Revision log
 | Date | Change |
 |---|---|
 | 2026-12-04 | Initial roadmap; steps 1–5 built. |
 | 2026-12-06 | Plan review: status-by-date + trips before the generator; leave folded into task UX; notifications split email/push; reports + viewer dashboard; production-readiness phase added. Fixed overdue semantics, retention vs hard deletes, status precedence, and CI coverage. Decisions 1–16 recorded. |
+| 2026-12-06 | Decisions settled after review: email deferred (no domain); stay on the Netlify URL; crew may claim unassigned tasks; per-SOP sign-off with turnovers/deep cleans/readiness on; reports to owner + external office email; real areas for three boats reused, Moonraker to come; deploy after step 9. |
 
 ---
 
@@ -236,6 +240,7 @@ Inventory (counts, minimum levels, shopping list, spend per boat) · laundry · 
 - Flagged tasks show on Today and in the Overview count; a dedicated manager "needs attention" queue is worth adding with the walkthrough (step 8).
 - Leave is a warning, not a block; a manager can still assign someone who is off.
 - The task sheet is the single place for steps, comments, assign, flag, skip and sign-off; the Week board still toggles status directly.
+- Crew can **claim unassigned tasks** from My tasks ("Available to claim") or the task sheet; the manager can reassign.
 - Reminder fields exist in the database but the reminder UI belongs to notifications (step 10a).
 
 **Step 6b follow-ups:**

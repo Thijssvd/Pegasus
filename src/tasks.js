@@ -83,6 +83,22 @@ export function tasksForPerson(personId){
   return (state.tasks || []).filter(t => t.assignee === personId);
 }
 
+// Unassigned open work a crew member may take: today through the next week.
+export function availableTasks(todayDs){
+  const weekEnd = ymd(addDays(parseYmd(todayDs), 7));
+  return (state.tasks || [])
+    .filter(t => !t.assignee && t.status!=="done" && t.status!=="skipped" && t.date>=todayDs && t.date<=weekEnd)
+    .sort((a,b)=>a.date.localeCompare(b.date) || String(a.title).localeCompare(String(b.title)));
+}
+
+// Crew take an unassigned task. The manager can still reassign it afterwards.
+export function claimTask(t, personId){
+  if(!t || !personId || t.assignee) return false;
+  if(t.status==="done" || t.status==="skipped") return false;
+  t.assignee = personId;
+  return true;
+}
+
 const STATUS_ORDER = { doing:0, flagged:1, todo:2, done:3, skipped:4 };
 const byStatus = (a,b) => (STATUS_ORDER[a.status] ?? 9) - (STATUS_ORDER[b.status] ?? 9) || a.date.localeCompare(b.date);
 

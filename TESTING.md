@@ -43,7 +43,7 @@ These tests connect to the **demo** Supabase project:
 - **`api.test.js`** signs in through the real Supabase API with the app's public key.
 - **`status.test.js`** checks `yacht_status_on`: base status, the manual guests switch, a trip winning over the base status, and that crew can call it read-only.
 - **`generator.test.js`** checks `generate_tasks`: one task per cabin, no duplicates on a second run, touched tasks never overwritten, status/trip rules, weekly/monthly/biweekly dates, the manager-only guard, and that the nightly `pg_cron` job is scheduled when available.
-- **`comments_leave.test.js`** checks task comments (crew as self, viewer blocked), leave (staff-only read, manager-only write) and sign-off/flag permissions.
+- **`comments_leave.test.js`** checks task comments (crew as self, viewer blocked), leave (staff-only read, manager-only write), flag/sign-off permissions and that a crew member can claim an unassigned task.
 - **`findings.test.js`** checks that a manager can link a finding to a task while crew cannot change findings, that staff can attach a photo to a finding (viewer cannot), and that one photo belongs to exactly one record.
 
 They are not part of `npm test`, because Netlify and CI don't have the database password. Run `npm run test:db` after every database change.
