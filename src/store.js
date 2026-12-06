@@ -28,6 +28,16 @@ export function normalizeLoadedState(){
   if(!Array.isArray(state.watchDuties)) state.watchDuties = [];
   if(!state.watchDutyDone) state.watchDutyDone = {};
   if(!state.deletedTaskIds) state.deletedTaskIds = {};
+  if(!Array.isArray(state.trips)) state.trips = [];
+  // Older local data only stored the display status. Split it into the stored
+  // fields once, so trips can change the status back and forth correctly.
+  for(const y of (state.yachts||[])){
+    if(!y.baseStatus){
+      y.baseStatus = y.status==="off"?"off_season":y.status==="yard"?"yard":y.status==="crossing"?"crossing":"in_season";
+      y.guestsAboard = y.status==="in-guests";
+    }
+    if(y.nextTrip===undefined) y.nextTrip = null;
+  }
   for(const y of (state.yachts||[])){ if(y.id==="alexa" && y.name==="Alexa of London") y.name = "Alexa"; }
   ensureAreasState();
   normalizeSopsAndTasks();

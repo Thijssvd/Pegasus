@@ -13,6 +13,7 @@ export const isStaffRole = () => role() === "manager" || role() === "crew";
 const MANAGER_ONLY = new Set(("newSop editSop saveSop delSop doDelSop newSopForArea scheduleSop addArea editArea saveArea delArea doDelArea " +
   "pickPhoto delPhoto doDelPhoto newWork editWork saveWork woAdvance woSignOff doWoSignOff woDelete doWoDelete approveTask rejectTask " +
   "resolveFinding reopenFinding delFinding doDelFinding findingToWork readyStart readySignOff doReadySignOff setStatus renameYacht doRenameYacht " +
+  "addTrip editTrip saveTrip delTrip doDelTrip " +
   "clearWeekTasks doClearWeekTasks delTask doDelTask export import reset doReset").split(" "));
 const STAFF = new Set(("cycle note doNote editTask doEditTask addTask doAddTask assign newFinding saveFinding readyToggle woPhoto woDelPhoto").split(" "));
 // Shown but disabled (rather than hidden) when not allowed, so the layout stays readable.

@@ -27,7 +27,7 @@ function loadLocalData(){
   ensureWeek(parseYmd(ui.date));
 }
 
-const TABS = ["today","watch","week","work","areas","sops","overview","settings"];
+const TABS = ["today","watch","week","trips","work","areas","sops","overview","settings"];
 const hashTab = (location.hash||"").replace("#","");
 if(TABS.indexOf(hashTab)>=0) ui.tab = hashTab;
 

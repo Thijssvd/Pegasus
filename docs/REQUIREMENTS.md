@@ -33,13 +33,14 @@ _Status: **CONFIRMED by owner, 2026-12-04** (Phase 1)._
 - SOPs generate tasks automatically, per boat or per cabin, depending on frequency and **boat status**.
 - **The manager assigns individual tasks** to people on any boat. Crew can also create tasks.
 - Inside a task: **tick off the SOP steps**, **priority and due time**, **comments** between manager and crew, **"flag a problem"** (sends the task back to the manager with a reason). Time spent is recorded.
-- **Missed tasks roll over and show as overdue** until done or skipped with a reason.
+- **Missed tasks stay on their planned date and show as overdue** until done, skipped with a reason, or carried to today (a copy, so the original date stays in the record).
 - **Reminders** can be set on time-sensitive tasks.
 - Findings (defects) can be **assigned to crew as tasks** or turned into **contractor work orders** (as now).
 - The morning/afternoon **Watch rounds are replaced** by a normal **daily walkthrough routine per boat** (checks for leaks, lights and security) with a quick "log finding" button.
 
 ## 5. Boat status, trips and turnovers
 - Statuses: **Off-season · In season, no guests · In season, guests aboard · Yard/refit · Crossing/delivery.** The status decides which routines run.
+- **Status on a date** is derived: a trip covering that date means "guests aboard"; otherwise the boat's base status and the manual "guests aboard" switch apply. Overlapping trips are allowed (same-day changeovers) and the app warns.
 - **A trip calendar per boat** (owner trip, charter, rental stay, later day trips) **drives the status** and creates turnover checklists automatically.
 - Rental stays are entered by hand; no Airbnb/booking.com import.
 - Turnover checklists: **Owner arrival · Owner departure · Charter turnover · Rental changeover**. Templates are shared and adjustable per boat. The manager signs them off.
@@ -62,7 +63,7 @@ This is sensitive personal data (GDPR): access is limited, nothing is sent to AI
 - **Weekly fleet summary** (done / overdue / flagged per boat and per person).
 - **Turnover/readiness record** per trip (what was signed off, by whom, when). This is the proof for owners.
 - **Open defects and work orders** per boat.
-- Formats: **on screen, PDF, automatic email** (for example the weekly summary to the office).
+- Formats: **on screen, print/save as PDF, automatic weekly email** (the report in the email plus an "open in app" link; attachments later).
 
 ## 9. Notifications
 - **Phone push notifications** (installed app; on iPhone it must be added to the home screen).
@@ -89,11 +90,28 @@ The crew get the app only when all of these work:
 2. **SOPs → tasks → assign → done**, with steps, comments, flags and overdue
 3. **Trip calendar and turnover checklists** with sign-off
 4. **Findings/defects**: log, assign to crew, work orders
-5. **Push notifications**: task assigned, task flagged, reminders, overdue
+5. **Notifications**: email first (digest, weekly report, reminders, overdue), then **push** (task assigned, flagged, reminders, overdue). Both before go-live.
 6. **Reports**: weekly fleet summary and turnover record, on screen, as PDF and by email
 
 Guest profiles follow right after the MVP (they're useful but not blocking).
 
 ## Resolved questions
+Recorded 2026-12-06 after the roadmap review (full detail in `docs/ROADMAP.md` §5).
 - Q1 Hosting: Supabase (Pro at go-live) + Netlify.
 - Q2 Watch rounds: replaced by a daily walkthrough task.
+- Q3 Weekly report: owner, Monday 07:00, in-app + email.
+- Q4 Timezone: Europe/Amsterdam for everyone.
+- Q5 Daily digest: 07:00.
+- Q6 Email format: report in the email + "open in app / save as PDF" link; attachments later.
+- Q7 Starter content: seed sensible SOPs and turnover items; the owner edits them in the app.
+- Q8 Name and look: keep "Pegasus" and the navy/brass style.
+- Q9 Overdue: the planned date never changes; overdue is shown in its own section; "carry to today" copies.
+- Q10 Overlapping trips: allowed for same-day changeovers; the app warns.
+- Q11 Retention: completed tasks and signed-off checklists are kept; soft-delete only.
+- Q12 Notifications: email first, push next, both before go-live.
+- Q13 Turnovers: arrival checklist 2 days before the start date (due on the start date); departure/changeover due on the end date.
+- Q14 Reminders: only when the manager sets one.
+- Q15 URL: Netlify subdomain during the build; custom domain optional before go-live.
+- Q16 Offline: online-first with a cached shell and an offline banner; no offline writes.
+
+**Still open:** email sending domain (Resend), optional custom domain, whether crew may claim unassigned tasks, which items require sign-off, real cabin/area lists for the four boats, report recipients beyond the owner.

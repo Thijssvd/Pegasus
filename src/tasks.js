@@ -1,4 +1,4 @@
-import { freqShort, isCabinArea, isDue, sopApplies } from "./lib/schedule.js";
+import { freqShort, isCabinArea, isDue, sopApplies, sopAppliesOn } from "./lib/schedule.js";
 import { keyUuid, taskKey } from "./lib/ids.js";
 
 // Cloud mode: who may create routine tasks (viewers only look). Set by main.js.
@@ -28,19 +28,19 @@ export function ensureDay(d){
     };
     if(sop.areaId){
       const ar = state.areas.find(a=>a.id===sop.areaId);
-      if(ar && sopApplies(sop, yachtById(ar.yachtId))) make(ar.yachtId, ar);
+      if(ar && sopAppliesOn(sop, yachtById(ar.yachtId), ds, state.trips)) make(ar.yachtId, ar);
       continue;
     }
     if(sop.scope && sop.scope!=="yacht"){
       for(const yid of targetYachts){
-        if(!sopApplies(sop, yachtById(yid))) continue;
+        if(!sopAppliesOn(sop, yachtById(yid), ds, state.trips)) continue;
         const cabins = state.areas.filter(a=>a.yachtId===yid && isCabinArea(a) &&
           (sop.scope==="cabin" || (sop.scope==="guestCabin" && a.group==="Guest") || (sop.scope==="crewCabin" && a.group==="Crew")));
         for(const ar of cabins) make(yid, ar);
       }
       continue;
     }
-    for(const yid of targetYachts){ if(sopApplies(sop, yachtById(yid))) make(yid, null); }
+    for(const yid of targetYachts){ if(sopAppliesOn(sop, yachtById(yid), ds, state.trips)) make(yid, null); }
   }
 }
 

@@ -160,11 +160,11 @@ export function seed(){
   ];
   return {
     yachts:[
-      {id:"ytl",name:"YTL Princess",color:YCOLORS[0],status:"in-guests",nextArrival:""},
-      {id:"journey",name:"The Journey",color:YCOLORS[1],status:"in-guests",nextArrival:""},
-      {id:"alexa",name:"Alexa",color:YCOLORS[2],status:"in-guests",nextArrival:""}
+      {id:"ytl",name:"YTL Princess",color:YCOLORS[0],status:"in-guests",baseStatus:"in_season",guestsAboard:true,nextArrival:""},
+      {id:"journey",name:"The Journey",color:YCOLORS[1],status:"in-guests",baseStatus:"in_season",guestsAboard:true,nextArrival:""},
+      {id:"alexa",name:"Alexa",color:YCOLORS[2],status:"in-guests",baseStatus:"in_season",guestsAboard:true,nextArrival:""}
     ],
-    crew, sops, tasks:[], meta:{lastExport:null},
+    crew, sops, tasks:[], meta:{lastExport:null}, trips:[],
     watchRoster:{}, walks:{}, findings:[], areas:buildAreas(),
     workOrders:[], readiness:{}, readinessTemplate:defaultReadinessItems(),
     watchDuties:[], watchDutyDone:{}, deletedTaskIds:{},

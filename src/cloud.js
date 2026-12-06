@@ -16,8 +16,9 @@ import { addDays, parseYmd, ymd } from "./lib/util.js";
 import {
   yachtFromDb, yachtToDb, areaFromDb, areaToDb, sopFromDb, sopToDb, taskFromDb, taskToDb,
   findingFromDb, findingToDb, workOrderFromDb, workOrderToDb, readinessFromDb, readinessToDb,
-  crewFromProfile, changedColumns,
+  tripFromDb, tripToDb, crewFromProfile, changedColumns,
 } from "./lib/mappers.js";
+import { refreshYachtsForTrips } from "./lib/trips.js";
 
 const READINESS_TEMPLATE = "Guest readiness";
 const WINDOW_DAYS = 42;          // tasks loaded around today; more is fetched when you browse further
@@ -77,6 +78,7 @@ const COLLS = [
   { key: "yachts", table: "yachts", list: (s) => s.yachts, toDb: yachtToDb, noInsert: true, noDelete: true },
   { key: "areas", table: "areas", list: (s) => s.areas, toDb: areaToDb },
   { key: "sops", table: "sops", list: (s) => s.sops, toDb: sopToDb },
+  { key: "trips", table: "trips", list: (s) => s.trips, toDb: tripToDb },
   { key: "tasks", table: "tasks", list: (s) => s.tasks, toDb: taskToDb },
   { key: "workOrders", table: "work_orders", list: (s) => s.workOrders, toDb: workOrderToDb },
   { key: "findings", table: "findings", list: (s) => s.findings, toDb: findingToDb },
@@ -116,13 +118,10 @@ function pickReadiness() {
 const isReadinessRun = (row, templateId) => row.kind === "custom" && (row.template_id === templateId || String(row.title || "").startsWith(READINESS_TEMPLATE));
 
 function applyTrips(trips) {
-  const today = ymd(new Date());
-  for (const y of state.yachts) {
-    const next = trips.filter((t) => t.yacht_id === y.id && t.ends_on >= today).sort((a, b) => a.starts_on.localeCompare(b.starts_on))[0];
-    y.nextArrival = next ? next.starts_on : "";
-    y.nextTrip = next ? { type: next.type, title: next.title, start: next.starts_on, end: next.ends_on } : null;
-  }
-  state.trips = trips;
+  state.trips = trips || [];
+  // The status shown for today (and next arrival) follows the trips; the stored
+  // base status is left alone so it can never be written back by accident.
+  refreshYachtsForTrips(state);
 }
 
 function attachPhotos(photos) {
@@ -175,7 +174,7 @@ export async function loadAll() {
   peopleFrom(profiles);
   runs = new Map(runRows.filter((r) => isReadinessRun(r, next.readinessTemplateId)).map((r) => [r.id, readinessFromDb(r)]));
   next.readiness = pickReadiness();
-  applyTrips(trips);
+  applyTrips(trips.map(tripFromDb));
   attachPhotos(photos);
   range = { from, to };
   snapshotAll();
@@ -316,6 +315,15 @@ async function run(op) {
 // ---------------------------------------------------------------------------
 function mergeRow(collKey, row) {
   const c = COLLS.find((x) => x.key === collKey);
+  if (collKey === "trips") {
+    const rec = tripFromDb(row);
+    const list = state.trips || (state.trips = []);
+    const i = list.findIndex((x) => x.id === rec.id);
+    if (i >= 0) list[i] = rec; else list.push(rec);
+    snap.set(sk(collKey, rec.id), tripToDb(rec));
+    refreshYachtsForTrips(state);
+    return;
+  }
   let rec;
   if (collKey === "tasks") rec = taskFromDb(row);
   else if (collKey === "yachts") rec = yachtFromDb(row);
@@ -337,6 +345,7 @@ function mergeRow(collKey, row) {
   }
   if (collKey === "sops" && !rec.active) state.sops = state.sops.filter((s) => s.id !== rec.id);
   snap.set(sk(collKey, rec.id), c.toDb(rec));
+  if (collKey === "yachts") refreshYachtsForTrips(state);
 }
 
 function removeRow(collKey, id) {
@@ -346,6 +355,7 @@ function removeRow(collKey, id) {
   else if (collKey === "sops") state.sops = state.sops.filter((x) => x.id !== id);
   else if (collKey === "findings") state.findings = state.findings.filter((x) => x.id !== id);
   else if (collKey === "workOrders") state.workOrders = state.workOrders.filter((x) => x.id !== id);
+  else if (collKey === "trips") { state.trips = (state.trips || []).filter((x) => x.id !== id); refreshYachtsForTrips(state); }
   if (c) snap.delete(sk(collKey, id));
 }
 
@@ -359,7 +369,6 @@ function refetchSoon(kind) {
     try {
       if (kinds.includes("profiles")) peopleFrom(await q(supabase.from("profiles").select("id, full_name, email, role, active, color")));
       if (kinds.includes("photos")) attachPhotos(await fetchAll(() => supabase.from("photos").select("id, storage_path, kind, area_id, work_order_id, uploaded_by")));
-      if (kinds.includes("trips")) applyTrips(await fetchAll(() => supabase.from("trips").select("*")));
       rerender();
     } catch (e) { needsReload = true; }
   }, 250);
@@ -368,7 +377,7 @@ function refetchSoon(kind) {
 function onChange(payload) {
   if (!active || !state) return;
   const table = payload.table;
-  if (table === "profiles" || table === "photos" || table === "trips") { refetchSoon(table); return; }
+  if (table === "profiles" || table === "photos") { refetchSoon(table); return; }
   if (table === "checklist_runs") {
     const row = payload.new && payload.new.id ? payload.new : null;
     if (row && isReadinessRun(row, state.readinessTemplateId)) {

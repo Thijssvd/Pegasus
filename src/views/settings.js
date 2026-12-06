@@ -1,7 +1,8 @@
 import { aiKey, aiSettings } from "../assistant.js";
 import { YACHT_STATUSES, statusLabel } from "../lib/schedule.js";
+import { baseAppStatus, tripOnDate, tripTypeLabel } from "../lib/trips.js";
 import { AI_ENABLED } from "../constants.js";
-import { esc } from "../lib/util.js";
+import { esc, ymd } from "../lib/util.js";
 import { render } from "../render.js";
 import { state } from "../store.js";
 import { cloudStatusText, isCloud } from "../cloud.js";
@@ -28,17 +29,20 @@ export function viewSettings(){
     h += '</div>';
   }
 
-  h += '<div class="sectitle">Yachts &amp; operating status</div><div class="list" style="margin-bottom:20px">';
+  h += '<div class="sectitle">Yachts &amp; operating status</div><div class="list" style="margin-bottom:8px">';
+  const todayDs = ymd(new Date());
   for(const y of state.yachts){
     const sopN = state.sops.filter(s=>s.yachtId===y.id||s.yachtId==="all").length;
-    h += '<div class="lrow"><span class="swatch" style="background:'+y.color+'"></span><div class="grow"><div class="nm">'+esc(y.name)+'</div><div class="rl">'+esc(statusLabel(y.status))+' · '+sopN+' SOPs</div></div>';
-    if(!isCloud()) h += '<label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px">Next guests <input type="date" data-action="setNextArrival" data-id="'+y.id+'" value="'+esc(y.nextArrival||"")+'" style="border:1px solid var(--line2);border-radius:8px;padding:5px 7px;font-size:12px;background:#fff"></label>';
+    const tripNow = tripOnDate(state.trips, y.id, todayDs);
+    h += '<div class="lrow"><span class="swatch" style="background:'+y.color+'"></span><div class="grow"><div class="nm">'+esc(y.name)+'</div><div class="rl">'+esc(statusLabel(y.status))+' · '+sopN+' SOPs'+(tripNow?' · guests aboard: '+esc(tripNow.title||tripTypeLabel(tripNow.type)):'')+'</div></div>';
     h += '<select data-action="setStatus" data-id="'+y.id+'" aria-label="Status of '+esc(y.name)+'" style="border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:12px;background:#fff">';
-    for(const [v,l] of YACHT_STATUSES) h += '<option value="'+v+'"'+(y.status===v?" selected":"")+'>'+esc(l)+'</option>';
+    const sel = baseAppStatus(y);
+    for(const [v,l] of YACHT_STATUSES) h += '<option value="'+v+'"'+(sel===v?" selected":"")+'>'+esc(l)+'</option>';
     h += '</select>';
     h += '<button class="mini" data-action="renameYacht" data-id="'+y.id+'">Rename</button></div>';
   }
   h += '</div>';
+  h += '<p class="hint" style="margin:0 0 20px">Base status applies outside trips. Add an owner stay, charter or rental on the Trips tab and the boat switches to guests aboard on those dates automatically.</p>';
 
   if(isCloud()){
     h += '<div class="sectitle">Saving</div><div class="list" style="margin-bottom:20px">';

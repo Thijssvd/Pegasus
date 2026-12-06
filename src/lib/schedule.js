@@ -1,5 +1,6 @@
 import { DAYS } from "../constants.js";
 import { biPhase, isoWeekday, parseYmd, weekIndex } from "./util.js";
+import { opStatusOn } from "./trips.js";
 import { ui } from "../store.js";
 
 export function freqLabel(s){
@@ -46,6 +47,21 @@ export function sopApplies(sop,y){
   if(y.status==="yard"||y.status==="crossing") return false;
   if(w==="in") return y.status!=="off";
   return w===contextOf(y);
+}
+
+// Same rule, but for the operational status on a specific date (a trip on that
+// day wins over the boat's current status). Used when generating tasks ahead.
+export function sopAppliesOn(sop,y,ds,trips){
+  const st = opStatusOn(y,ds,trips);
+  if(Array.isArray(sop.appliesIn)) return !y || sop.appliesIn.indexOf(st)>=0;
+  const w = sop.when || "always";
+  if(!y || w==="always") return true;
+  if(st==="yard"||st==="crossing") return false;
+  if(w==="in") return st!=="off_season";
+  if(w==="guests") return st==="in_season_guests";
+  if(w==="noguests") return st==="in_season_no_guests";
+  if(w==="off") return st==="off_season";
+  return true;
 }
 
 export function freqShort(s){

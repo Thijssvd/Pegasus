@@ -9,6 +9,7 @@ import { viewOverview } from "./views/overview.js";
 import { viewSettings } from "./views/settings.js";
 import { viewSops } from "./views/sops.js";
 import { viewToday } from "./views/today.js";
+import { viewTrips } from "./views/trips.js";
 import { viewWatch } from "./views/watch.js";
 import { viewWeek } from "./views/week.js";
 import { viewWork } from "./views/work.js";
@@ -36,6 +37,7 @@ export function render(){
   if(ui.tab==="today") v.innerHTML = viewToday();
   else if(ui.tab==="watch") v.innerHTML = viewWatch();
   else if(ui.tab==="week") v.innerHTML = viewWeek();
+  else if(ui.tab==="trips") v.innerHTML = viewTrips();
   else if(ui.tab==="work") v.innerHTML = viewWork();
   else if(ui.tab==="areas") v.innerHTML = viewAreas();
   else if(ui.tab==="sops") v.innerHTML = viewSops();

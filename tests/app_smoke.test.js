@@ -9,7 +9,7 @@ import { resolve } from "node:path";
 
 const ROOT = resolve(__dirname, "..");
 
-const TABS = ["today", "watch", "week", "work", "areas", "sops", "overview", "settings"];
+const TABS = ["today", "watch", "week", "trips", "work", "areas", "sops", "overview", "settings"];
 const errors = [];
 
 describe("tracked source files", () => {
@@ -64,6 +64,23 @@ describe("app smoke test", () => {
     const sel = document.getElementById("at_yacht"); sel.value = sel.options[1].value;
     document.querySelector('#sheet [data-action="doAddTask"]').click();
     expect(document.getElementById("view").textContent).toContain("Smoke test task");
+  });
+
+  it("adds a trip and puts the yacht on guests aboard", () => {
+    const now = new Date();
+    const ds = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    document.querySelector('.tab[data-tab="trips"]').click();
+    document.querySelector('[data-action="addTrip"]').click();
+    const yachtId = document.getElementById("tp_yacht").value;
+    document.getElementById("tp_title").value = "Smoke trip";
+    document.getElementById("tp_start").value = ds;
+    document.getElementById("tp_end").value = ds;
+    document.querySelector('#sheet [data-action="saveTrip"]').click();
+
+    expect(document.getElementById("view").textContent).toContain("Smoke trip");
+    const state = JSON.parse(localStorage.getItem("pegasus_interior_ops_v1"));
+    expect(state.trips.some((t) => t.title === "Smoke trip")).toBe(true);
+    expect(state.yachts.find((y) => y.id === yachtId).status).toBe("in-guests");
   });
 
   it("asks for confirmation before removing a photo", () => {

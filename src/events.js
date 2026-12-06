@@ -16,8 +16,10 @@ import { openSearch, renderSearchResults } from "./ui/search.js";
 import { areaOptions, openAreaModal, saveArea } from "./views/areas.js";
 import { installPrompt } from "./views/settings.js";
 import { openSopModal, saveSop, updateAnchor } from "./views/sops.js";
+import { openTripModal, saveTrip, deleteTrip } from "./views/trips.js";
 import { openFindingModal, refreshFindingAreas, saveFinding } from "./views/watch.js";
 import { addWorkPhoto, openWorkModal, saveWork, workAreaOptions } from "./views/work.js";
+import { setBaseFromApp, refreshYachtsForTrips } from "./lib/trips.js";
 
 export function exportData(){
   state.meta = state.meta || {};
@@ -99,6 +101,11 @@ export function initEvents(){
     else if(a==="addTask"){ addManualTask(); }
     else if(a==="doAddTask"){ doAddTask(); }
     else if(a==="todayJump"){ ui.date = ymd(new Date()); if(ui.tab==="week"){} render(); }
+    else if(a==="addTrip"){ openTripModal(null); }
+    else if(a==="editTrip"){ openTripModal(el.dataset.id); }
+    else if(a==="saveTrip"){ saveTrip(el.dataset.id||null); }
+    else if(a==="delTrip"){ openConfirmModal({title:"Delete trip", message:"Delete this trip? Turnover checklists created from it are removed too.", action:"doDelTrip", data:{id:el.dataset.id}, danger:true, confirmLabel:"Delete"}); }
+    else if(a==="doDelTrip"){ closeModal(); deleteTrip(el.dataset.id); }
     else if(a==="weekPrev"){ ui.date = ymd(addDays(mondayOf(parseYmd(ui.date)),-7)); render(); }
     else if(a==="weekNext"){ ui.date = ymd(addDays(mondayOf(parseYmd(ui.date)),7)); render(); }
     else if(a==="weekThis"){ ui.date = ymd(new Date()); render(); }
@@ -215,8 +222,7 @@ export function initEvents(){
       const a = el.dataset.action;
       if(handleAccountChange(a, el)) return;
       if(!can(a)){ toast("You don't have permission to do that.", "error"); render(); return; }
-      if(a==="assign"){ const t=findTask(el.dataset.id); if(t){ t.assignee = el.value||null; render(); } return; }      if(a==="setStatus"){ const y = yachtById(el.dataset.id); if(y){ y.status = el.value; if(el.value==="in-guests") startReadiness(y.id); reconcileYacht(y.id); } render(); return; }
-      if(a==="setNextArrival"){ const y = yachtById(el.dataset.id); if(y){ y.nextArrival = el.value || ""; } render(); return; }
+      if(a==="assign"){ const t=findTask(el.dataset.id); if(t){ t.assignee = el.value||null; render(); } return; }      if(a==="setStatus"){ const y = yachtById(el.dataset.id); if(y){ setBaseFromApp(y, el.value); refreshYachtsForTrips(state); if(y.status==="in-guests") startReadiness(y.id); reconcileYacht(y.id); } render(); return; }
       if(a==="setAiProvider"){ aiSettings().provider = el.value; render(); return; }
     }
     if(e.target.id==="aiKeyInput"){ aiSetKey(e.target.value); return; }

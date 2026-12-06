@@ -1,6 +1,6 @@
 # Pegasus — Interior Ops
 
-Pegasus is a web app (installable on phones as a PWA) for running the interior department of a small yacht fleet. It covers SOPs, daily and weekly tasks, crew assignment, findings and work orders, guest readiness and handovers.
+Pegasus is a web app (installable on phones as a PWA) for running the interior department of a small yacht fleet. It covers SOPs, daily and weekly tasks, crew assignment, findings and work orders, trip calendars, guest readiness and handovers.
 
 Planning documents are in [`docs/`](docs/):
 - [Current state](docs/CURRENT_STATE.md)
@@ -52,7 +52,7 @@ src/photos.js         photo storage on the device
 src/assistant.js      AI assistant
 src/events.js         button and keyboard handling
 src/render.js         draws the current tab
-src/views/*.js        one file per tab (today, week, watch, work, areas, sops, overview, settings)
+src/views/*.js        one file per tab (today, trips, week, watch, work, areas, sops, overview, settings)
 src/ui/*.js           dialogs and search
 src/lib/*.js          pure helpers (dates, schedule rules); no screen code
 src/data/seed.js      demo data and data upgrades

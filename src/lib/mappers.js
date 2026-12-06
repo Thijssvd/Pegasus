@@ -36,11 +36,40 @@ export function yachtStatus(base, guests) {
   return guests ? "in-guests" : "in-empty";
 }
 export function yachtFromDb(r) {
-  return { id: r.id, name: r.name, color: r.color, status: yachtStatus(r.base_status, r.guests_aboard), shortCode: r.short_code || "", sort: r.sort || 0, nextArrival: "" };
+  const baseStatus = r.base_status || "in_season";
+  const guestsAboard = !!r.guests_aboard;
+  return {
+    id: r.id, name: r.name, color: r.color,
+    status: yachtStatus(baseStatus, guestsAboard),      // "now" status; refreshed from trips on load
+    baseStatus, guestsAboard,
+    shortCode: r.short_code || "", sort: r.sort || 0, nextArrival: "", nextTrip: null,
+  };
 }
 export function yachtToDb(y) {
-  const base = y.status === "off" ? "off_season" : y.status === "yard" ? "yard" : y.status === "crossing" ? "crossing" : "in_season";
-  return { id: y.id, name: y.name, color: y.color, base_status: base, guests_aboard: y.status === "in-guests" };
+  // Only the stored fields are sent. The displayed status is derived from
+  // base status + manual switch + trips, so it must never be written back.
+  const base = y.baseStatus
+    || (y.status === "off" ? "off_season" : y.status === "yard" ? "yard" : y.status === "crossing" ? "crossing" : "in_season");
+  const guests = y.baseStatus ? !!y.guestsAboard : y.status === "in-guests";
+  return { id: y.id, name: y.name, color: y.color, base_status: base, guests_aboard: guests };
+}
+
+// ---- trips ----
+export function tripFromDb(r) {
+  return {
+    id: r.id, yachtId: r.yacht_id, type: r.type, title: r.title || "",
+    startsOn: r.starts_on, endsOn: r.ends_on,
+    guests: r.guests_count == null ? null : r.guests_count,
+    notes: r.notes || "", createdBy: r.created_by || null,
+  };
+}
+export function tripToDb(t) {
+  return {
+    id: t.id, yacht_id: t.yachtId, type: t.type || "owner", title: t.title || "",
+    starts_on: t.startsOn, ends_on: t.endsOn,
+    guests_count: t.guests === "" || t.guests == null ? null : Number(t.guests),
+    notes: t.notes || "",
+  };
 }
 
 // ---- areas ----

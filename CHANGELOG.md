@@ -2,6 +2,23 @@
 
 All notable changes to Pegasus. Newest first.
 
+## 2026-12-06 — Plan review and Step 6a: status by date and trips
+### Plan
+- **Roadmap revised after review.** Status-by-date and trips now come before the task generator (generation depends on the status on the target date). Leave warnings folded into the task-experience step. Notifications split into email first, then push. Added a production-readiness step and a reports + viewer-dashboard step.
+- **Fixed contradictions in the plan:** overdue tasks keep their planned date (the unique key and history stay intact); completed tasks and signed-off checklists are never hard-deleted (soft-delete); a trip wins over the base status; CI does not run the database or end-to-end tests today, so a separate job is planned.
+- **Decisions recorded** (owner approved the review defaults): report recipients/time, timezone, digest time, email format, starter content, name/look, overdue behaviour, retention, notifications order, turnover timing, reminders, URL, offline. Open items listed in `docs/ROADMAP.md` §5.
+
+### Added
+- **Trips tab** (per boat): owner trips, charters, rental stays and day trips with dates, guests and notes. Manager can add, edit and delete; crew and viewers read. A 3-week strip shows which days are booked, and overlapping trips are flagged (same-day changeovers stay allowed).
+- **Operational status on a date** (`yacht_status_on` in the database and `src/lib/trips.js` in the app): a trip covering the date means "guests aboard"; otherwise the boat's base status and manual switch apply. This is what decides which routines run.
+- **Migration 0006** adds `public.yacht_status_on(yacht, date)`.
+- Unit tests for trip mapping, status precedence, overlap and "SOP applies on a date" (13 tests), a smoke test that adds a trip and checks the boat switches to guests aboard, and a database test for `yacht_status_on` (all 54 database tests pass).
+
+### Changed
+- **Yacht status is now derived, not stored as one value.** The database keeps `base_status` + `guests_aboard`; the screen status for today is computed from those plus trips, so a change on a trip can't be written back into the stored fields by accident.
+- **Task generation uses the status of the target day**, not the boat's status today. A charter next week now correctly creates guest routines for that week.
+- **Settings:** the old "Next guests" date box is replaced by the Trips tab; the yacht status dropdown now means the base status, with a note when a trip is driving "guests aboard".
+
 ## 2026-12-04 — Step 5: shared data and live updates
 ### Changed
 - **Everyone now works on the same data.** All screens read and save directly in the shared Supabase database instead of a private copy per login. Only the fields that actually changed are sent, so two people editing different things never overwrite each other.
