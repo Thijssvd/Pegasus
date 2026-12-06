@@ -541,3 +541,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .leavebanner{background:var(--amber-bg);border:1px solid var(--amber);color:var(--ink-strong);border-radius:var(--radius-md);padding:10px 12px;font-size:13px;margin-top:6px}
 @media(max-width:760px){.mytask{padding:12px}.mytask .mini{min-height:44px}}
 
+
+/* ---- Turnover checklists ---- */
+.checkitem{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding:6px 0}
+.checkitem .stepcheck{border-bottom:none;padding:0}
+.itemnote{border:1px solid var(--line2);border-radius:8px;padding:6px 9px;font:inherit;font-size:13px;color:var(--ink2);background:#fff;margin-left:28px}
+

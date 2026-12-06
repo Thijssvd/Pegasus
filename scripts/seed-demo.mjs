@@ -204,6 +204,8 @@ export async function seedDemo(c) {
   // this on a live project; this makes a freshly seeded demo complete at once).
   const planned = (await c.query("select public.generate_tasks(current_date, 14) n")).rows[0].n;
   console.log("Routine tasks planned for the next 14 days:", planned);
+  const turnovers = (await c.query("select public.generate_turnovers(current_date, 14) n")).rows[0].n;
+  console.log("Turnover checklists planned:", turnovers);
 
   const counts = (await c.query(`select
     (select count(*) from public.yachts) yachts, (select count(*) from public.areas) areas,

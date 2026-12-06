@@ -6,9 +6,11 @@ import { isManagerRole } from "../perms.js";
 import { closeModal, showSheet } from "../ui/modals.js";
 import { render } from "../render.js";
 import { state, ui } from "../store.js";
-import { toast } from "../cloud.js";
+import { flush, generateTurnoversNow, isCloud, reload, toast } from "../cloud.js";
 import { addDays, esc, fmtDate, parseYmd, ymd } from "../lib/util.js";
 import { statusLabel } from "../lib/schedule.js";
+import { checklistProgress, turnoverKindLabel } from "../lib/checklists.js";
+import { generateTurnoversLocal } from "../turnovers.js";
 import {
   TRIP_TYPES, tripTypeLabel, tripOnDate, overlappingTrips,
   refreshYachtsForTrips, opStatusOn, appStatusFromOp,
@@ -40,6 +42,17 @@ function tripRow(t) {
   h += '<div class="grow"><div class="nm">' + esc(t.title || tripTypeLabel(t.type)) + "</div>";
   h += '<div class="rl">' + esc(tripDates(t)) + guests + (t.notes ? " · " + esc(t.notes) : "") + "</div>";
   if (overlaps.length) h += '<div class="rl" style="color:var(--amber)">Overlaps “' + esc(overlaps[0].title || tripTypeLabel(overlaps[0].type)) + "”</div>";
+  const runs = (state.checklists || []).filter((c) => c.tripId === t.id).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  if (runs.length) {
+    h += '<div class="tagrow" style="margin-top:6px">';
+    for (const c of runs) {
+      const pr = checklistProgress(c);
+      h += '<button class="mini" data-action="openChecklist" data-id="' + c.id + '">' + esc(turnoverKindLabel(c.kind)) + " " + pr.done + "/" + pr.total + (c.signedOffAt ? " ✓" : "") + "</button>";
+    }
+    h += "</div>";
+  } else if (["owner", "charter", "rental"].indexOf(t.type) >= 0) {
+    h += '<div class="rl" style="color:var(--muted)">Turnover checklists are created automatically (arrival 2 days before).</div>';
+  }
   h += "</div>";
   if (isManagerRole()) {
     h += '<button class="mini" data-action="editTrip" data-id="' + t.id + '">Edit</button>';
@@ -65,7 +78,7 @@ export function viewTrips() {
   const yachts = ui.yacht === "all" ? state.yachts : state.yachts.filter((y) => y.id === ui.yacht);
   let h = '<div class="toolbar"><h2>Trips</h2>';
   h += '<div class="toolbar-row"><span class="tag">Owner · charter · rental · day</span>';
-  if (isManagerRole()) h += '<button class="btn brass" data-action="addTrip">+ Add trip</button>';
+  if (isManagerRole()) h += '<button class="btn brass" data-action="addTrip">+ Add trip</button><button class="btn lite sm" data-action="generateTurnovers">Generate checklists</button>';
   h += "</div>";
   h += '<p class="hint" style="margin:-4px 0 0">A trip means “guests aboard” on those dates, so the guest routines run. Same-day changeovers are allowed; overlapping trips are flagged.</p></div>';
   if (!yachts.length) return h + '<div class="empty">No yachts yet.</div>';
@@ -126,6 +139,14 @@ export function saveTrip(id) {
     state.trips.push(t);
   }
   const overlaps = overlappingTrips(t, state.trips);
+  for (const c of state.checklists || []) {
+    if (c.tripId === t.id) c.dueDate = c.kind === "owner_departure" ? endsOn : startsOn;
+  }
+  if (isCloud()) {
+    flush().then(() => generateTurnoversNow(14)).then(() => reload()).catch(() => {});
+  } else {
+    generateTurnoversLocal();
+  }
   refreshYachtsForTrips(state);
   closeModal();
   render();
@@ -134,6 +155,7 @@ export function saveTrip(id) {
 
 export function deleteTrip(id) {
   state.trips = (state.trips || []).filter((t) => t.id !== id);
+  state.checklists = (state.checklists || []).filter((c) => c.tripId !== id);
   refreshYachtsForTrips(state);
   render();
 }

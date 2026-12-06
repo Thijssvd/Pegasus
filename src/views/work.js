@@ -1,6 +1,7 @@
 import { isCloud, toast, friendlyError, uploadPhoto } from "../cloud.js";
 import { newId } from "../lib/ids.js";
-import { esc, uid } from "../lib/util.js";
+import { addDays, esc, parseYmd, uid, ymd } from "../lib/util.js";
+import { checklistProgress } from "../lib/checklists.js";
 import { ImageDB, fileToBlob } from "../photos.js";
 import { render } from "../render.js";
 import { personName, state, ui, yachtById } from "../store.js";
@@ -98,8 +99,25 @@ export function viewWork(){
     h += '</div>';
   }
 
-  h += '<div class="sectitle">Awaiting approval'+(pend.length?' · '+pend.length:'')+'</div>';
-  if(!pend.length){ h += '<div class="empty" style="margin-bottom:20px">Nothing waiting for approval.</div>'; }
+  const todayDs = ymd(new Date());
+  const weekAhead = ymd(addDays(parseYmd(todayDs), 7));
+  const turns = (state.checklists || [])
+    .filter((c) => !c.signedOffAt && (ui.yacht === "all" || c.yachtId === ui.yacht) && c.dueDate <= weekAhead)
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  h += '<div class="sectitle">Turnovers' + (turns.length ? " · " + turns.length : "") + "</div>";
+  if (!turns.length) { h += '<div class="empty" style="margin-bottom:20px">No turnover checklists due this week.</div>'; }
+  else {
+    h += '<div class="list" style="margin-bottom:20px">';
+    for (const c of turns) {
+      const y = yachtById(c.yachtId);
+      const pr = checklistProgress(c);
+      h += '<div class="lrow"><div class="grow"><div class="nm">' + esc(c.title) + '</div><div class="rl">' + esc(y ? y.name : "") + " · due " + esc(c.dueDate) + " · " + pr.done + "/" + pr.total + " done</div></div>";
+      h += '<button class="mini" data-action="openChecklist" data-id="' + c.id + '">Open</button></div>';
+    }
+    h += "</div>";
+  }
+
+  h += '<div class="sectitle">Awaiting approval' + (pend.length ? " · " + pend.length : "") + "</div>";  if(!pend.length){ h += '<div class="empty" style="margin-bottom:20px">Nothing waiting for approval.</div>'; }
   else {
     h += '<div class="list" style="margin-bottom:20px">';
     for(const t of pend){

@@ -28,6 +28,13 @@ describe("state normalization", () => {
       normalizeSopsAndTasks(state);
       expect(state.sops.some(s => s.title === "Daily walkthrough")).toBe(true);
     });
+    it("adds the default turnover templates and checklist list", () => {
+      const state = { yachts: [], sops: [], tasks: [] };
+      normalizeSopsAndTasks(state);
+      expect(state.templates.length).toBeGreaterThan(0);
+      expect(state.templates.some(t => t.kind === "owner_arrival")).toBe(true);
+      expect(Array.isArray(state.checklists)).toBe(true);
+    });
     it("normalizes task fields", () => {
       const state = {
         yachts: [],

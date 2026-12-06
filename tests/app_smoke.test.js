@@ -78,9 +78,31 @@ describe("app smoke test", () => {
     document.querySelector('#sheet [data-action="saveTrip"]').click();
 
     expect(document.getElementById("view").textContent).toContain("Smoke trip");
+    expect(document.getElementById("view").textContent).toContain("Owner arrival");
     const state = JSON.parse(localStorage.getItem("pegasus_interior_ops_v1"));
     expect(state.trips.some((t) => t.title === "Smoke trip")).toBe(true);
     expect(state.yachts.find((y) => y.id === yachtId).status).toBe("in-guests");
+  });
+
+  it("ticks a turnover checklist and signs it off", () => {
+    const KEY = "pegasus_interior_ops_v1";
+    document.querySelector('.tab[data-tab="trips"]').click();
+    const open = document.querySelector('[data-action="openChecklist"]');
+    expect(open).toBeTruthy();
+    open.click();
+
+    for (;;) {
+      const box = document.querySelector('#sheet [data-action="tickCheck"]:not(:checked)');
+      if (!box) break;
+      box.click();
+    }
+    const sign = document.querySelector('#sheet [data-action="signOffChecklist"]');
+    expect(sign).toBeTruthy();
+    sign.click();
+    document.querySelector('#sheet [data-action="doSignOffChecklist"]').click();
+
+    const state = JSON.parse(localStorage.getItem(KEY));
+    expect(state.checklists.some((c) => c.signedOffAt)).toBe(true);
   });
 
   it("shows overdue tasks and carries one to today", async () => {

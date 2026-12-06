@@ -7,7 +7,7 @@ import { render } from "./render.js";
 import { findTask, save, setState, setUi, state, ui, yachtById } from "./store.js";
 import { handleAccountChange, handleAccountClick } from "./accountEvents.js";
 import { currentUser } from "./auth.js";
-import { deletePhoto, friendlyError, generateTasksNow, isCloud, reload, toast } from "./cloud.js";
+import { deletePhoto, friendlyError, generateTasksNow, generateTurnoversNow, isCloud, reload, toast } from "./cloud.js";
 import { newId } from "./lib/ids.js";
 import { can } from "./perms.js";
 import { ensureWeek, reconcileYacht, carryTaskToToday, toggleTaskStep, claimTask } from "./tasks.js";
@@ -15,9 +15,11 @@ import { warnIfOnLeave } from "./leave.js";
 import { addManualTask, closeModal, doAddTask, doEditTask, openConfirmModal, openCrewModal, openInputModal, openTaskModal, saveCrew } from "./ui/modals.js";
 import { openTaskSheet, postTaskComment, refreshTaskSheet } from "./ui/taskSheet.js";
 import { myPersonId } from "./views/mytasks.js";
+import { openChecklistSheet, refreshChecklistSheet } from "./ui/checklistSheet.js";
+import { generateTurnoversLocal } from "./turnovers.js";
 import { openSearch, renderSearchResults } from "./ui/search.js";
 import { areaOptions, openAreaModal, saveArea } from "./views/areas.js";
-import { installPrompt, openLeaveModal, saveLeave } from "./views/settings.js";
+import { installPrompt, openLeaveModal, saveLeave, openTemplateModal, saveTemplate } from "./views/settings.js";
 import { openSopModal, saveSop, updateAnchor } from "./views/sops.js";
 import { openTripModal, saveTrip, deleteTrip } from "./views/trips.js";
 import { openFindingModal, refreshFindingAreas, saveFinding, openAssignFindingModal, saveAssignFinding, addFindingPhoto, removeFindingPhoto } from "./views/watch.js";
@@ -75,6 +77,24 @@ async function runGenerateTasks(){
   }
 }
 
+async function runGenerateTurnovers(){
+  try{
+    if(!isCloud()){
+      const n = generateTurnoversLocal();
+      render();
+      toast(n ? ("Created "+n+" checklist"+(n===1?"":"s")+".") : "No new checklists yet.");
+      return;
+    }
+    toast("Generating checklists…");
+    const n = await generateTurnoversNow(14);
+    await reload();
+    render();
+    toast(n ? ("Created "+n+" checklist"+(n===1?"":"s")+".") : "No new checklists yet.");
+  }catch(e){
+    toast("Couldn't generate checklists: "+friendlyError(e), "error");
+  }
+}
+
 export function initEvents(){
   document.addEventListener("click",e=>{
     const el = e.target.closest("[data-action]");
@@ -117,6 +137,35 @@ export function initEvents(){
     else if(a==="doSkipTask"){ const t = findTask(el.dataset.id); if(t){ t.status = "skipped"; t.skipReason = (document.getElementById("im_value").value||"").trim() || "Skipped by manager"; } closeModal(); render(); }
     else if(a==="carryTask"){ const t = findTask(el.dataset.id); if(t){ carryTaskToToday(t); render(); } }
     else if(a==="generateTasks"){ runGenerateTasks(); }
+    else if(a==="generateTurnovers"){ runGenerateTurnovers(); }
+    else if(a==="openChecklist"){ openChecklistSheet(el.dataset.id); }
+    else if(a==="tickCheck"){
+      const c = (state.checklists||[]).find(x=>x.id===el.dataset.id);
+      const i = parseInt(el.dataset.item,10);
+      if(c && c.items && c.items[i]){
+        c.items[i].done = !c.items[i].done;
+        c.items[i].doneAt = c.items[i].done ? new Date().toISOString() : null;
+        c.items[i].doneBy = c.items[i].done ? (isCloud() ? currentUser().id : "Manager") : null;
+        render();
+      }
+    }
+    else if(a==="signOffChecklist"){
+      const c = (state.checklists||[]).find(x=>x.id===el.dataset.id);
+      if(!c) return;
+      const items = c.items || [];
+      if(!items.length || !items.every(it=>it.done)){ toast("Complete every item before signing off.", "error"); return; }
+      openConfirmModal({title:"Sign off turnover", message:"Confirm this turnover is complete and checked. It will be signed off in your name.", action:"doSignOffChecklist", data:{id:c.id}, confirmLabel:"Sign off"});
+    }
+    else if(a==="doSignOffChecklist"){
+      const c = (state.checklists||[]).find(x=>x.id===el.dataset.id);
+      if(c){ c.signedOffBy = isCloud() ? currentUser().id : "Manager"; c.signedOffAt = new Date().toISOString(); }
+      closeModal(); render();
+    }
+    else if(a==="addTemplate"){ openTemplateModal(); }
+    else if(a==="editTemplate"){ openTemplateModal(el.dataset.id); }
+    else if(a==="saveTemplate"){ saveTemplate(el.dataset.id||null); }
+    else if(a==="delTemplate"){ openConfirmModal({title:"Delete template", message:"Delete this checklist template? Existing checklists stay, but new ones stop using it.", action:"doDelTemplate", data:{id:el.dataset.id}, danger:true, confirmLabel:"Delete"}); }
+    else if(a==="doDelTemplate"){ state.templates = (state.templates||[]).filter(t=>t.id!==el.dataset.id); closeModal(); render(); }
     else if(a==="addTask"){ addManualTask(); }
     else if(a==="doAddTask"){ doAddTask(); }
     else if(a==="openTask"){ openTaskSheet(el.dataset.id); }
@@ -257,6 +306,7 @@ export function initEvents(){
     else if(a==="import"){ if(!isCloud()) importData(); }
     else if(a==="reset"){ openConfirmModal({title:"Reset data", message:"Reset ALL data to the starter library? This cannot be undone.", action:"doReset", danger:true, confirmLabel:"Reset"}); }
     else if(a==="doReset"){ if(isCloud()) return; setState(seed()); setUi({tab:"today",yacht:"all",crew:"all",freq:"all",date:ymd(new Date())}); ensureAreasState(); normalizeSopsAndTasks(); ensureWeek(parseYmd(ui.date)); closeModal(); render(); }
+    if(a==="cycle" || a==="tickStep" || a==="approveTask" || a==="claimTask" || a==="tickCheck") refreshChecklistSheet();
     if(a==="cycle" || a==="tickStep" || a==="approveTask" || a==="claimTask") refreshTaskSheet();
   });
   document.addEventListener("change",e=>{
@@ -266,6 +316,12 @@ export function initEvents(){
       if(handleAccountChange(a, el)) return;
       if(!can(a)){ toast("You don't have permission to do that.", "error"); render(); return; }
       if(a==="assign"){ const t=findTask(el.dataset.id); if(t){ t.assignee = el.value||null; if(t.assignee) warnIfOnLeave(t.assignee, t.date); } render(); refreshTaskSheet(); return; }      if(a==="setStatus"){ const y = yachtById(el.dataset.id); if(y){ setBaseFromApp(y, el.value); refreshYachtsForTrips(state); if(y.status==="in-guests") startReadiness(y.id); reconcileYacht(y.id); } render(); return; }
+      if(a==="checkNote"){
+        const c = (state.checklists||[]).find(x=>x.id===el.dataset.id);
+        const i = parseInt(el.dataset.item,10);
+        if(c && c.items && c.items[i]){ c.items[i].note = el.value; render(); refreshChecklistSheet(); }
+        return;
+      }
       if(a==="setAiProvider"){ aiSettings().provider = el.value; render(); return; }
     }
     if(e.target.id==="aiKeyInput"){ aiSetKey(e.target.value); return; }

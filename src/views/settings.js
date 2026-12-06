@@ -2,6 +2,7 @@ import { aiKey, aiSettings } from "../assistant.js";
 import { YACHT_STATUSES, statusLabel } from "../lib/schedule.js";
 import { baseAppStatus, tripOnDate, tripTypeLabel } from "../lib/trips.js";
 import { LEAVE_KINDS, leaveKindLabel, upcomingLeave } from "../lib/leave.js";
+import { TURNOVER_KINDS, turnoverKindLabel } from "../lib/checklists.js";
 import { AI_ENABLED } from "../constants.js";
 import { newId } from "../lib/ids.js";
 import { esc, ymd } from "../lib/util.js";
@@ -20,6 +21,7 @@ export function viewSettings(){
   h += accountSection();
   h += usersSection();
   if(isManagerRole()) h += leaveSection();
+  if(isManagerRole()) h += templatesSection();
 
   if(!isCloud()){
     h += '<div class="sectitle">Crew list (for task assignment)</div><div class="list" style="margin-bottom:20px">';
@@ -138,6 +140,51 @@ export function saveLeave(id){
   let row = id ? state.leave.find(x=>x.id===id) : null;
   if(row) Object.assign(row, { profileId, startsOn, endsOn, kind, note });
   else { row = { id:newId(), profileId, startsOn, endsOn, kind, note }; state.leave.push(row); }
+  closeModal(); render();
+}
+
+function templatesSection(){
+  const rows = (state.templates||[]).filter(t=>t.kind!=="custom");
+  let h = '<div class="sectitle">Turnover checklists</div><div class="list" style="margin-bottom:8px">';
+  if(!rows.length) h += '<div class="lrow"><div class="grow"><div class="rl">No templates yet.</div></div></div>';
+  for(const t of rows){
+    const scope = t.yachtId ? ((state.yachts.find(y=>y.id===t.yachtId)||{}).name||"One boat") : "Shared";
+    h += '<div class="lrow"><div class="grow"><div class="nm">'+esc(t.name)+'</div><div class="rl">'+esc(turnoverKindLabel(t.kind))+' · '+esc(scope)+' · '+((t.items||[]).length)+' items</div></div>';
+    h += '<button class="mini" data-action="editTemplate" data-id="'+t.id+'">Edit</button>';
+    h += '<button class="mini" data-action="delTemplate" data-id="'+t.id+'" style="color:var(--red)">Delete</button></div>';
+  }
+  h += '<div class="lrow"><div class="grow"><div class="rl">Shared unless a boat has its own version. Turnover checklists are created from trips automatically.</div></div><button class="mini" data-action="addTemplate">+ New template</button></div>';
+  h += '</div>';
+  return h;
+}
+
+export function openTemplateModal(id){
+  const t = id ? (state.templates||[]).find(x=>x.id===id) : null;
+  let b = '<div class="sheet-hd"><h3>'+(t?"Edit checklist template":"New checklist template")+'</h3><button data-action="closeModal">×</button></div><div class="sheet-bd">';
+  b += '<div class="field"><label for="ct_name">Name</label><input id="ct_name" value="'+esc(t?t.name:"")+'" placeholder="e.g. Charter turnover"></div>';
+  b += '<div class="fieldrow"><div class="field"><label for="ct_kind">Type</label><select id="ct_kind">';
+  for(const [k,l] of TURNOVER_KINDS) b += '<option value="'+k+'"'+(t&&t.kind===k?" selected":"")+'>'+l+'</option>';
+  b += '</select></div><div class="field"><label for="ct_yacht">Applies to</label><select id="ct_yacht"><option value="">All boats (shared)</option>';
+  for(const y of state.yachts) b += '<option value="'+y.id+'"'+(t&&t.yachtId===y.id?" selected":"")+'>'+esc(y.name)+'</option>';
+  b += '</select></div></div>';
+  b += '<div class="field"><label for="ct_items">Items (one per line)</label><textarea id="ct_items" rows="8" placeholder="Strip beds&#10;Deep clean heads">'+esc(t?(t.items||[]).join("\n"):"")+'</textarea></div>';
+  b += '<div id="ctMsg" class="authmsg error" role="alert"></div></div>';
+  b += '<div class="sheet-ft"><button class="btn lite" data-action="closeModal">Cancel</button><button class="btn brass" data-action="saveTemplate" data-id="'+(t?t.id:"")+'">Save</button></div>';
+  showSheet(b, "#ct_name");
+}
+
+export function saveTemplate(id){
+  const msg = (x)=>{ const el=document.getElementById("ctMsg"); if(el) el.textContent=x; };
+  const name = document.getElementById("ct_name").value.trim();
+  const kind = document.getElementById("ct_kind").value;
+  const yachtId = document.getElementById("ct_yacht").value || null;
+  const items = document.getElementById("ct_items").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  if(!name){ msg("Enter a name."); return; }
+  if(!items.length){ msg("Add at least one item."); return; }
+  state.templates = state.templates || [];
+  let t = id ? state.templates.find(x=>x.id===id) : null;
+  if(t) Object.assign(t, {name, kind, yachtId, items, active:true});
+  else { t = {id:newId(), name, kind, yachtId, items, active:true}; state.templates.push(t); }
   closeModal(); render();
 }
 

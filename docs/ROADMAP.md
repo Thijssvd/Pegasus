@@ -223,8 +223,18 @@ Inventory (counts, minimum levels, shopping list, spend per boat) · laundry · 
 | 6b | Scheduling engine | Done (migration 0007/0008 applied to demo; `pg_cron` job `pegasus-generate-tasks` nightly 02:00 UTC; 159 unit/smoke + 59 database tests pass) |
 | 7 | Task experience (incl. leave) | Done (migration 0009 applied to demo; 169 unit/smoke + 65 database tests pass) |
 | 8 | Daily walkthrough + findings | Done (migration 0010 applied to demo; 175 unit/smoke + 68 database tests pass) |
-| 9 | Trips and turnovers | Next |
-| 10–13 | | Not started |
+| 9 | Trips and turnovers | Done (migration 0011 applied to demo; 187 unit/smoke + 73 database tests pass) |
+| 10b | Notifications — push | Next |
+| 10a, 11–13 | | Not started |
+
+**Step 9 follow-ups:**
+- Migration 0011 adds `generate_turnovers` (manager-only from the app, nightly `pegasus-generate-turnovers` at 02:05 UTC), a trigger that keeps checklist due dates in step when a trip's dates change, and a backfill.
+- Templates are editable in **Crew & Settings → Turnover checklists**; a per-boat version is simply a template with that boat selected (the generator prefers it over the shared one).
+- Work tab lists turnovers due within 7 days; the checklist sheet ticks items, records notes, and the manager signs off.
+- Local development generates checklists on-device (`src/turnovers.js`).
+- Changing a trip's type after checklists exist leaves the old runs; revisit if it happens in practice.
+- "Not OK" item auto-creating a finding remains a should-have after go-live.
+- Push for a newly created turnover (step 10b) and the turnover record in reports (step 11) build on this.
 
 **Decisions follow-up (2026-12-06):** crew claiming of unassigned tasks is implemented (Available to claim in My tasks + Claim in the task sheet). Current suites: 177 unit/smoke and 69 database tests pass.
 

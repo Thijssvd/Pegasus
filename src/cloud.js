@@ -17,6 +17,7 @@ import {
   yachtFromDb, yachtToDb, areaFromDb, areaToDb, sopFromDb, sopToDb, taskFromDb, taskToDb,
   findingFromDb, findingToDb, workOrderFromDb, workOrderToDb, readinessFromDb, readinessToDb,
   tripFromDb, tripToDb, leaveFromDb, leaveToDb, commentFromDb, crewFromProfile, changedColumns,
+  templateFromDb, templateToDb, checklistFromDb, checklistToDb,
 } from "./lib/mappers.js";
 import { refreshYachtsForTrips } from "./lib/trips.js";
 import { currentUser } from "./auth.js";
@@ -84,6 +85,8 @@ const COLLS = [
   { key: "tasks", table: "tasks", list: (s) => s.tasks, toDb: taskToDb },
   { key: "workOrders", table: "work_orders", list: (s) => s.workOrders, toDb: workOrderToDb },
   { key: "findings", table: "findings", list: (s) => s.findings, toDb: findingToDb },
+  { key: "templates", table: "checklist_templates", list: (s) => s.templates, toDb: templateToDb },
+  { key: "checklists", table: "checklist_runs", list: (s) => s.checklists, toDb: checklistToDb, noInsert: true, noDelete: true },
   { key: "readiness", table: "checklist_runs", list: (s) => Object.values(s.readiness || {}).filter(Boolean), toDb: (r) => readinessToDb(r, yachtNameOf(r.yachtId)), noDelete: true },
 ];
 const COLL_BY_TABLE = Object.fromEntries(COLLS.map((c) => [c.table, c]));
@@ -159,17 +162,18 @@ export async function loadAll() {
     fetchAll(() => supabase.from("findings").select("*").order("created_at", { ascending: false })),
     fetchAll(() => supabase.from("work_orders").select("*")),
     fetchAll(() => supabase.from("photos").select("id, storage_path, kind, area_id, work_order_id, finding_id, uploaded_by")),
-    q(supabase.from("checklist_templates").select("id, name, items").eq("name", READINESS_TEMPLATE).limit(1)),
-    fetchAll(() => supabase.from("checklist_runs").select("*").eq("kind", "custom")),
+    q(supabase.from("checklist_templates").select("*").eq("active", true)),
+    fetchAll(() => supabase.from("checklist_runs").select("*")),
     fetchAll(() => supabase.from("tasks").select("*").gte("date", from).lte("date", to).order("date")),
   ]);
   if (seqAtStart !== editSeq || queued > 0) { needsReload = true; return false; }   // edited meanwhile: try again later
 
-  const tpl = templates[0] || null;
+  const tpl = templates.find((t) => t.name === READINESS_TEMPLATE) || null;
   const next = {
     yachts: yachts.map(yachtFromDb), crew: [], people: {}, areas: areas.map(areaFromDb), sops: sops.map(sopFromDb),
     tasks: tasks.map(taskFromDb), findings: [], workOrders: wos.map(workOrderFromDb), readiness: {},
     readinessTemplate: tpl ? tpl.items : [], readinessTemplateId: tpl ? tpl.id : null,
+    templates: templates.map(templateFromDb), checklists: [],
     trips: [], leave: leave.map(leaveFromDb), comments: [],
     meta: {}, watchRoster: {}, walks: {}, watchDuties: [], watchDutyDone: {}, deletedTaskIds: {},
     assistant: { messages: [], settings: { provider: "mock", model: "", key: "" } },
@@ -180,6 +184,7 @@ export async function loadAll() {
   peopleFrom(profiles);
   runs = new Map(runRows.filter((r) => isReadinessRun(r, next.readinessTemplateId)).map((r) => [r.id, readinessFromDb(r)]));
   next.readiness = pickReadiness();
+  next.checklists = runRows.filter((r) => !isReadinessRun(r, next.readinessTemplateId)).map(checklistFromDb);
   applyTrips(trips.map(tripFromDb));
   attachPhotos(photos);
   range = { from, to };
@@ -338,6 +343,7 @@ function mergeRow(collKey, row) {
   else if (collKey === "findings") rec = findingFromDb(row, ((state.areas.find((a) => a.id === row.area_id) || {}).name) || "");
   else if (collKey === "workOrders") rec = workOrderFromDb(row);
   else if (collKey === "leave") rec = leaveFromDb(row);
+  else if (collKey === "templates") rec = templateFromDb(row);
   else return;
   const list = c.list(state);
   const i = list.findIndex((x) => x.id === rec.id);
@@ -351,6 +357,11 @@ function mergeRow(collKey, row) {
     list.push(rec);
   }
   if (collKey === "sops" && !rec.active) state.sops = state.sops.filter((s) => s.id !== rec.id);
+  if (collKey === "templates" && !rec.active) {
+    state.templates = state.templates.filter((t) => t.id !== rec.id);
+    snap.delete(sk(collKey, rec.id));
+    return;
+  }
   snap.set(sk(collKey, rec.id), c.toDb(rec));
   if (collKey === "yachts") refreshYachtsForTrips(state);
 }
@@ -364,7 +375,15 @@ function removeRow(collKey, id) {
   else if (collKey === "workOrders") state.workOrders = state.workOrders.filter((x) => x.id !== id);
   else if (collKey === "trips") { state.trips = (state.trips || []).filter((x) => x.id !== id); refreshYachtsForTrips(state); }
   else if (collKey === "leave") state.leave = (state.leave || []).filter((x) => x.id !== id);
+  else if (collKey === "templates") state.templates = (state.templates || []).filter((x) => x.id !== id);
   if (c) snap.delete(sk(collKey, id));
+}
+
+function removeChecklistRun(id) {
+  state.checklists = (state.checklists || []).filter((c) => c.id !== id);
+  snap.delete(sk("checklists", id));
+  if (runs.has(id)) { runs.delete(id); state.readiness = pickReadiness(); }
+  rerender();
 }
 
 let refetchTimer = null;
@@ -388,14 +407,28 @@ function onChange(payload) {
   if (table === "task_comments") { notifyComments(payload); return; }
   if (table === "profiles" || table === "photos") { refetchSoon(table); return; }
   if (table === "checklist_runs") {
+    if (payload.eventType === "DELETE") {
+      const id = payload.old && payload.old.id;
+      if (id) removeChecklistRun(id);
+      return;
+    }
     const row = payload.new && payload.new.id ? payload.new : null;
-    if (row && isReadinessRun(row, state.readinessTemplateId)) {
+    if (!row) return;
+    if (isReadinessRun(row, state.readinessTemplateId)) {
       if (pending.get(sk("readiness", row.id))) return;
       runs.set(row.id, readinessFromDb(row));
       state.readiness = pickReadiness();
       snap.set(sk("readiness", row.id), readinessToDb(runs.get(row.id), yachtNameOf(row.yacht_id)));
       rerender();
+      return;
     }
+    if (pending.get(sk("checklists", row.id))) return;
+    const rec = checklistFromDb(row);
+    const list = state.checklists || (state.checklists = []);
+    const i = list.findIndex((x) => x.id === rec.id);
+    if (i >= 0) list[i] = rec; else list.push(rec);
+    snap.set(sk("checklists", rec.id), checklistToDb(rec));
+    rerender();
     return;
   }
   const c = COLL_BY_TABLE[table];
@@ -448,6 +481,13 @@ export async function startCloud({ render }) {
 // the database). The nightly job calls the same function.
 export async function generateTasksNow(days = 14) {
   const { data, error } = await supabase.rpc("generate_tasks", { p_from: ymd(new Date()), p_days: days });
+  if (error) throw error;
+  return Number(data) || 0;
+}
+
+// Turnover checklists from trips (idempotent; managers only, enforced in the database).
+export async function generateTurnoversNow(days = 14) {
+  const { data, error } = await supabase.rpc("generate_turnovers", { p_from: ymd(new Date()), p_days: days });
   if (error) throw error;
   return Number(data) || 0;
 }

@@ -2,6 +2,20 @@
 
 All notable changes to Pegasus. Newest first.
 
+## 2026-12-06 — Step 9: trips and turnovers
+### Added
+- **Turnover checklists from trips**: owner trips create an Owner arrival (due start) and Owner departure (due end); charters create a Charter turnover; rentals create a Rental changeover. Arrival/charter/rental checks appear 2 days before the start date; departure checks appear up to 14 days before the end date.
+- **Nightly generation**: migration 0011 adds `public.generate_turnovers`, the `pegasus-generate-turnovers` job at 02:05 UTC, a backfill, and a trigger that keeps due dates in step when a trip's dates change.
+- **Checklist sheet**: tick items (with who/when), add a per-item note, manager **sign off**; signed-off state is shown on the trip and in Work.
+- **Work → Turnovers**: checklists due within the next 7 days, with progress and an Open button.
+- **Turnover templates** in Crew & Settings: edit the shared templates or add a per-boat version (the generator prefers it), with items one per line.
+- **Generate checklists** button on Trips for managers, plus on-device generation in local development.
+- Tests: 187 unit/smoke (local generation, templates, ownership rules, checklist sign-off flow) and 73 database (generation rules, idempotency, per-boat template preference, crew tick vs manager sign-off).
+
+### Changed
+- Checklist templates and runs are now loaded and kept live; the guest-readiness checklist continues to work as before.
+- Trip rows show their turnover checklists with progress; deleting a trip removes its checklists.
+
 ## 2026-12-06 — Decisions settled; crew can claim unassigned work
 ### Added
 - **Crew can claim unassigned tasks** from My tasks ("Available to claim") or from the task sheet. The claim records who took it; the manager can reassign.

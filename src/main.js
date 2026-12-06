@@ -6,6 +6,7 @@ import { KEY } from "./constants.js";
 import { ensureAreasState, normalizeSopsAndTasks, seed } from "./data/seed.js";
 import { initEvents } from "./events.js";
 import { parseYmd } from "./lib/util.js";
+import { generateTurnoversLocal } from "./turnovers.js";
 import { render } from "./render.js";
 import { load, normalizeLoadedState, setState, ui } from "./store.js";
 import { ensureWeek, setGenerationAllowed } from "./tasks.js";
@@ -25,6 +26,7 @@ function loadLocalData(){
   ensureAreasState();
   normalizeSopsAndTasks();
   ensureWeek(parseYmd(ui.date));
+  generateTurnoversLocal();
 }
 
 const TABS = ["today","mytasks","watch","week","trips","work","areas","sops","overview","settings"];

@@ -43,6 +43,12 @@ APP_URL=https://pegasus-interior.netlify.app
 - **`public.generate_tasks(from, days)`** can also be run by a manager from
   **Crew & Settings → Data → Generate 14 days** (managers only; the nightly job runs as the
   database owner). `npm run db:seed` calls it at the end so a fresh demo is complete.
+- **`pegasus-generate-turnovers`** (`pg_cron`, nightly 02:05 UTC) runs
+  `select public.generate_turnovers(current_date, 14)`. It creates turnover checklists from
+  trips: owner arrival/departure, charter turnover, rental changeover. One run per
+  trip/kind; a per-boat template is preferred over the shared one.
+- **Trip dates stay in step:** a trigger on `trips` updates the due date of its checklists
+  when the trip's start or end date changes.
 - **`public.yacht_status_on(yacht, date)`** decides which routines run on a date: a trip
   covering the date means "guests aboard"; otherwise the boat's `base_status` and the manual
   `guests_aboard` switch apply. It mirrors `src/lib/trips.js`.

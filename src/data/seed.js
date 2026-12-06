@@ -72,6 +72,8 @@ export function ensureAreasState(){
 export function normalizeSopsAndTasks(){
   if(!Array.isArray(state.workOrders)) state.workOrders = [];
   if(!state.readiness || typeof state.readiness !== "object") state.readiness = {};
+  if(!Array.isArray(state.templates) || !state.templates.length) state.templates = defaultChecklistTemplates();
+  if(!Array.isArray(state.checklists)) state.checklists = [];
   if(!Array.isArray(state.readinessTemplate) || !state.readinessTemplate.length) state.readinessTemplate = defaultReadinessItems();
   if(!state.assistant) state.assistant = {messages:[], settings:{provider:"mock", model:"", key:""}};
   if(!Array.isArray(state.assistant.messages)) state.assistant.messages = [];
@@ -119,6 +121,15 @@ export function normalizeSopsAndTasks(){
 }
 
 export function defaultReadinessItems(){ return ["Cabins set to standard","Welcome amenities & toiletries placed","Wine/champagne chilled, glassware set","Fresh flowers arranged","Lighting & cabin temperature set","Final walkthrough & sign-off"]; }
+
+export function defaultChecklistTemplates(){
+  return [
+    {id:"tpl_owner_arrival",name:"Owner arrival",kind:"owner_arrival",yachtId:null,active:true,items:["All cabins made up to owner standard","Owner's preferred pillows and bedding in place","Toiletries and amenities restocked to owner preferences","Fresh flowers in saloon and master cabin","Wine, champagne and soft drinks chilled","Glassware polished and set","Lighting scenes and cabin temperature set","Welcome card and towels placed","Final walkthrough of all guest areas"]},
+    {id:"tpl_owner_departure",name:"Owner departure",kind:"owner_departure",yachtId:null,active:true,items:["Check all cabins for left items","Strip beds and send linen to laundry","Record consumables used","Clean and secure all guest areas","Report any damage or defects","Switch boat to no-guests routines"]},
+    {id:"tpl_charter_turnover",name:"Charter turnover",kind:"charter_turnover",yachtId:null,active:true,items:["Check cabins for guest belongings","Strip all beds, towels and robes","Deep clean heads and showers","Vacuum and spot-clean carpets and upholstery","Restock amenities and minibar","Inventory check: glassware, china, silver","Log damages for APA / deposit","Make up cabins for next guests","Final inspection by manager"]},
+    {id:"tpl_rental_changeover",name:"Rental changeover",kind:"rental_changeover",yachtId:null,active:true,items:["Check-out inspection: damages and missing items","Strip beds and towels; bag for laundry","Clean heads, galley and saloon","Empty fridge and bins","Restock amenities, coffee and water","Make beds with fresh linen","Set welcome pack and house manual","Photos of finished cabins","Lock-up and key box check"]}
+  ];
+}
 
 export function seed(){
   const sops = [];
@@ -169,6 +180,7 @@ export function seed(){
       {id:"alexa",name:"Alexa",color:YCOLORS[2],status:"in-guests",baseStatus:"in_season",guestsAboard:true,nextArrival:""}
     ],
     crew, sops, tasks:[], meta:{lastExport:null}, trips:[], leave:[], comments:[],
+    templates:defaultChecklistTemplates(), checklists:[],
     watchRoster:{}, walks:{}, findings:[], areas:buildAreas(),
     workOrders:[], readiness:{}, readinessTemplate:defaultReadinessItems(),
     watchDuties:[], watchDutyDone:{}, deletedTaskIds:{},

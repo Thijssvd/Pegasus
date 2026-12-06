@@ -193,6 +193,36 @@ export function leaveToDb(l) {
   return { id: l.id, profile_id: l.profileId, starts_on: l.startsOn, ends_on: l.endsOn, kind: l.kind || "leave", note: l.note || "" };
 }
 
+// ---- checklist templates and turnover runs ----
+export function templateFromDb(r) {
+  return { id: r.id, name: r.name, kind: r.kind, yachtId: r.yacht_id || null, items: r.items || [], active: r.active !== false };
+}
+export function templateToDb(t) {
+  return { id: t.id, name: t.name, kind: t.kind, yacht_id: t.yachtId || null, items: t.items || [], active: t.active !== false };
+}
+export function checklistFromDb(r) {
+  return {
+    id: r.id, yachtId: r.yacht_id, tripId: r.trip_id || null, templateId: r.template_id || null,
+    kind: r.kind, title: r.title, dueDate: r.due_date,
+    items: (r.items || []).map((it) => ({
+      text: it.text || "", done: !!it.done, ok: it.ok === undefined ? null : it.ok,
+      note: it.note || "", doneBy: it.done_by || null, doneAt: it.done_at || null,
+    })),
+    signedOffBy: r.signed_off_by || null, signedOffAt: r.signed_off_at || null, startedAt: r.created_at || null,
+  };
+}
+export function checklistToDb(c) {
+  return {
+    id: c.id, yacht_id: c.yachtId, trip_id: c.tripId || null, template_id: c.templateId || null,
+    kind: c.kind, title: c.title, due_date: c.dueDate,
+    items: (c.items || []).map((it) => ({
+      text: it.text, done: !!it.done, ok: it.ok === undefined ? null : it.ok, note: it.note || "",
+      done_by: it.doneBy || null, done_at: it.done ? iso(it.doneAt || Date.now()) : null,
+    })),
+    signed_off_by: c.signedOffBy || null, signed_off_at: iso(c.signedOffAt),
+  };
+}
+
 // ---- people ----
 export const crewFromProfile = (p) => ({ id: p.id, name: p.full_name || p.email || "?", role: p.role === "manager" ? "Manager" : p.role === "viewer" ? "Viewer" : "Crew", appRole: p.role, active: p.active, color: p.color || null });
 
