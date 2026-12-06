@@ -94,6 +94,9 @@ export function normalizeSopsAndTasks(){
   if(!state.sops.some(s=>s.title==="Crew Cabin Clean & Inspect")){
     state.sops.push({id:"s_crew_cabin_inspect",yachtId:"all",title:"Crew Cabin Clean & Inspect",category:"Crew Cabins",freq:"weekly",anchor:5,dur:45,scope:"crewCabin",when:"always",steps:["Strip and remake bunks to standard","Vacuum floor and under bunks","Dust surfaces, lockers and shelves","Check storage and personal effects are secure","Check for leaks, damp or mould","Report damage or maintenance issues"],materials:"Vacuum, cloths, interior cleaner",safety:"Respect crew belongings; report, don't move valuables."});
   }
+  if(!state.sops.some(s=>s.title==="Daily walkthrough")){
+    state.sops.push({id:"s_walkthrough",yachtId:"all",title:"Daily walkthrough",category:"Other",freq:"daily",anchor:null,dur:20,scope:"yacht",when:"always",time:"09:00",steps:["Walk all interior spaces","Check for leaks, damp and smells","Check lights, AC and dehumidifiers","Check hatches, doors and security","Log any finding with a photo"],materials:"",safety:"",requiresApproval:false});
+  }
   if(!Array.isArray(state.tasks)) state.tasks = [];
   for(const t of state.tasks){
     if(t.approvalStatus === undefined) t.approvalStatus = "none";
@@ -141,6 +144,7 @@ export function seed(){
   S("all","Stainless & Brass Polish","Wood & Leather","biweekly",4,60,["Wipe metal surfaces clean","Apply polish sparingly","Buff to a streak-free shine","Polish handles, rails and fittings","Check for corrosion"],"Metal polish, soft cloths","");
   S("all","Bedding Air & Flip","Laundry & Linen","biweekly",2,45,["Air bedding and pillows in dry weather","Flip and rotate pillows","Check for stains and odour","Replace protectors if needed","Remake to standard"],"","","guestCabin");
   S("all","Crew Cabin Clean & Inspect","Crew Cabins","weekly",5,45,["Strip and remake bunks to standard","Vacuum floor and under bunks","Dust surfaces, lockers and shelves","Check storage and personal effects are secure","Check for leaks, damp or mould","Report damage or maintenance issues"],"Vacuum, cloths, interior cleaner","Respect crew belongings; report, don't move valuables.","crewCabin");
+  S("all","Daily walkthrough","Other","daily",null,20,["Walk all interior spaces","Check for leaks, damp and smells","Check lights, AC and dehumidifiers","Check hatches, doors and security","Log any finding with a photo"],"","");
   S("all","Damage Report & Photos","Other","weekly",5,45,["Walk all interior spaces","Photograph any damage or wear","Log location, description and urgency","Send report to the manager","Flag safety issues immediately"],"Phone/camera, report sheet","");
   S("all","Protective Covers & Cushions In","Protection","once",null,90,["Bring exterior cushions and covers inside","Clean and dry before storing","Store in a dry, ventilated space","Check for mould before storage","Note any items needing repair"],"Cloths, storage space","");
   S("journey","Spa / Sauna Area Clean","Guest Areas","monthly",10,60,["Clean sauna benches and walls","Descale steam room and shower","Sanitise surfaces and drains","Check heater and controls","Restock towels and amenities"],"Sauna cleaner, descaler, cloths","Do not apply water directly to heater elements.");

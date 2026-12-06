@@ -78,6 +78,7 @@ function sheetHtml(t) {
     else if (t.status === "doing") h += '<button class="btn brass sm" data-action="cycle" data-id="' + t.id + '">Mark done</button>';
     else if (t.status === "done") h += '<button class="btn lite sm" data-action="cycle" data-id="' + t.id + '">Reopen</button>';
     h += '<button class="mini" data-action="flagTask" data-id="' + t.id + '">Flag a problem</button>';
+    h += '<button class="mini" data-action="newFinding" data-yacht="' + t.yachtId + '">Log finding</button>';
   }
   if (isManagerRole()) {
     h += '<button class="mini" data-action="editTask" data-id="' + t.id + '">Edit</button>';

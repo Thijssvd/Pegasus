@@ -136,6 +136,7 @@ export function findingFromDb(r, areaName) {
     note: r.note || "", status: r.status, resolved: r.status === "resolved", resolvedAt: r.resolved_at || null,
     taskId: r.task_id || null, workOrderId: r.work_order_id || null, by: r.reported_by || null,
     at: r.created_at ? Date.parse(r.created_at) : null, date: r.created_at ? String(r.created_at).slice(0, 10) : "",
+    photos: [],
   };
 }
 export function findingToDb(f) {

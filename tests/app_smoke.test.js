@@ -141,6 +141,31 @@ describe("app smoke test", () => {
     sheet.querySelector('[data-action="closeModal"]').click();
   });
 
+  it("logs a finding and assigns it to crew as a task", () => {
+    const KEY = "pegasus_interior_ops_v1";
+    document.querySelector('.tab[data-tab="watch"]').click();
+    document.querySelector('[data-action="newFinding"]').click();
+    document.getElementById("g_note").value = "Smoke leak under the sink";
+    document.querySelector('#sheet [data-action="saveFinding"]').click();
+    expect(document.getElementById("view").textContent).toContain("Smoke leak under the sink");
+
+    const assign = document.querySelector('[data-action="assignFinding"]');
+    expect(assign).toBeTruthy();
+    assign.click();
+    const sel = document.getElementById("af_assign");
+    sel.value = sel.options[1].value;
+    document.querySelector('#sheet [data-action="doAssignFinding"]').click();
+
+    const state = JSON.parse(localStorage.getItem(KEY));
+    const f = state.findings.find((x) => x.note === "Smoke leak under the sink");
+    expect(f.status).toBe("assigned");
+    expect(f.taskId).toBeTruthy();
+    const task = state.tasks.find((t) => t.id === f.taskId);
+    expect(task.source).toBe("finding");
+    expect(task.assignee).toBe(sel.value);
+    expect(document.getElementById("view").textContent).toContain("Assigned to crew");
+  });
+
   it("asks for confirmation before removing a photo", () => {
     const state = JSON.parse(localStorage.getItem("pegasus_interior_ops_v1"));
     const btn = document.createElement("button");

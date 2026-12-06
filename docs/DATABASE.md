@@ -83,6 +83,7 @@ APP_URL=https://pegasus-interior.netlify.app
 - Completing a task that needs sign-off puts it in the manager's queue automatically.
 - Start and finish times, and who finished the task, are recorded automatically.
 - Live updates are published for yachts, areas, SOPs, tasks, task comments, trips, checklist runs, findings, work orders, photos, profiles and leave.
+- A photo belongs to exactly one record (task, finding, work order, area, SOP or checklist run); finding photos use the same private `photos` bucket.
 
 ## Who can do what (enforced by the database)
 | | Manager | Crew | Viewer (shore office) | Not signed in / inactive |

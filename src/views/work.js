@@ -81,9 +81,22 @@ export function viewWork(){
   if(!ui.showSignedOff) wos = wos.filter(w=>w.status!=="signed-off");
   wos = wos.slice().sort((a,b)=> WO_STATUS.indexOf(a.status)-WO_STATUS.indexOf(b.status) || String(a.dueDate||"").localeCompare(String(b.dueDate||"")));
   const pend = pendingApprovals();
+  const flagged = state.tasks.filter(t=>t.status==="flagged" && yFilter(t));
   let h = '<div class="toolbar"><h2>Work orders</h2>';
   h += '<div class="toolbar-row"><button class="btn lite sm" data-action="toggleSignedOff">'+(ui.showSignedOff?'Hide signed off':'Show signed off')+'</button><button class="btn brass" data-action="newWork">+ New work order</button></div>';
   h += '<input type="file" id="woPhotoInput" accept="image/*" class="hidden">';
+
+  h += '<div class="sectitle">Needs attention'+(flagged.length?' · '+flagged.length:'')+'</div>';
+  if(!flagged.length){ h += '<div class="empty" style="margin-bottom:20px">No flagged tasks.</div>'; }
+  else {
+    h += '<div class="list" style="margin-bottom:20px">';
+    for(const t of flagged){
+      const y = yachtById(t.yachtId);
+      h += '<div class="lrow" style="border-left:3px solid var(--red)"><div class="grow"><div class="nm">'+esc(t.title)+'</div><div class="rl">'+esc(y?y.name:"")+' · '+esc(t.flagReason||"Flagged by crew")+'</div></div>';
+      h += '<button class="mini" data-action="openTask" data-id="'+t.id+'">Open</button></div>';
+    }
+    h += '</div>';
+  }
 
   h += '<div class="sectitle">Awaiting approval'+(pend.length?' · '+pend.length:'')+'</div>';
   if(!pend.length){ h += '<div class="empty" style="margin-bottom:20px">Nothing waiting for approval.</div>'; }

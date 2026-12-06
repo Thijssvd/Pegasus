@@ -127,14 +127,16 @@ function applyTrips(trips) {
 }
 
 function attachPhotos(photos) {
-  const byArea = {}, byWo = {};
+  const byArea = {}, byWo = {}, byFinding = {};
   for (const p of photos) {
     const rec = { id: p.id, path: p.storage_path, kind: p.kind, by: p.uploaded_by };
     if (p.area_id) (byArea[p.area_id] = byArea[p.area_id] || []).push(rec);
     if (p.work_order_id) (byWo[p.work_order_id] = byWo[p.work_order_id] || []).push(rec);
+    if (p.finding_id) (byFinding[p.finding_id] = byFinding[p.finding_id] || []).push(rec);
   }
   for (const a of state.areas) a.photos = byArea[a.id] || [];
   for (const w of state.workOrders) w.photos = byWo[w.id] || [];
+  for (const f of state.findings) f.photos = byFinding[f.id] || [];
 }
 
 function peopleFrom(profiles) {
@@ -156,7 +158,7 @@ export async function loadAll() {
     fetchAll(() => supabase.from("leave").select("*")),
     fetchAll(() => supabase.from("findings").select("*").order("created_at", { ascending: false })),
     fetchAll(() => supabase.from("work_orders").select("*")),
-    fetchAll(() => supabase.from("photos").select("id, storage_path, kind, area_id, work_order_id, uploaded_by")),
+    fetchAll(() => supabase.from("photos").select("id, storage_path, kind, area_id, work_order_id, finding_id, uploaded_by")),
     q(supabase.from("checklist_templates").select("id, name, items").eq("name", READINESS_TEMPLATE).limit(1)),
     fetchAll(() => supabase.from("checklist_runs").select("*").eq("kind", "custom")),
     fetchAll(() => supabase.from("tasks").select("*").gte("date", from).lte("date", to).order("date")),
@@ -374,7 +376,7 @@ function refetchSoon(kind) {
     const kinds = [...refetchKinds]; refetchKinds.clear();
     try {
       if (kinds.includes("profiles")) peopleFrom(await q(supabase.from("profiles").select("id, full_name, email, role, active, color")));
-      if (kinds.includes("photos")) attachPhotos(await fetchAll(() => supabase.from("photos").select("id, storage_path, kind, area_id, work_order_id, uploaded_by")));
+      if (kinds.includes("photos")) attachPhotos(await fetchAll(() => supabase.from("photos").select("id, storage_path, kind, area_id, work_order_id, finding_id, uploaded_by")));
       rerender();
     } catch (e) { needsReload = true; }
   }, 250);
@@ -525,12 +527,12 @@ export async function signedUrls(paths) {
   return Object.fromEntries(paths.map((p) => [p, (urlCache.get(p) || {}).url || null]));
 }
 
-export async function uploadPhoto(blob, { yachtId, areaId, workOrderId, kind }) {
+export async function uploadPhoto(blob, { yachtId, areaId, workOrderId, findingId, kind }) {
   const id = newId();
   const path = (yachtId || "fleet") + "/" + id + ".jpg";
   const up = await supabase.storage.from("photos").upload(path, blob, { contentType: "image/jpeg", upsert: false });
   if (up.error) throw up.error;
-  const { error } = await supabase.from("photos").insert({ id, storage_path: path, kind: kind || "reference", area_id: areaId || null, work_order_id: workOrderId || null });
+  const { error } = await supabase.from("photos").insert({ id, storage_path: path, kind: kind || "reference", area_id: areaId || null, work_order_id: workOrderId || null, finding_id: findingId || null });
   if (error) { await supabase.storage.from("photos").remove([path]); throw error; }
   return { id, path, kind: kind || "reference" };
 }

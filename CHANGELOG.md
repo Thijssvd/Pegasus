@@ -2,6 +2,19 @@
 
 All notable changes to Pegasus. Newest first.
 
+## 2026-12-06 — Step 8: daily walkthrough and findings
+### Added
+- **Daily walkthrough** routine: one shared SOP, one task per boat per day at 09:00 with a "log any finding" step. Added by migration 0010 (only when missing) and in the local demo seed.
+- **Quick log finding** buttons on Today and in the task sheet (pre-filled with the task's yacht), so a crew member can log a defect during the walkthrough.
+- **Assign a finding to crew**: the manager picks a person, date and priority; this creates a linked task (`source = finding`) and marks the finding "Assigned to crew". The finding row can open that task.
+- **Finding photos**: attach, view and remove photos on a finding from the Findings tab; stored in the private Supabase bucket like work-order photos.
+- **Needs attention** section in Work: flagged tasks with the crew's reason and an Open button.
+- Database tests for finding assignment, finding photos and the one-record-per-photo rule; unit tests for the finding→task mapping; a smoke test that logs a finding and assigns it to crew.
+
+### Changed
+- Findings now show their photos and links to the crew task or work order, and the status shows "Assigned to crew (name)" when a task exists.
+- The Findings tab stays the place to resolve, reopen, delete, or escalate a finding to a work order.
+
 ## 2026-12-06 — Step 7: task experience
 ### Added
 - **My tasks** tab: the mobile-first screen for crew, grouped into Overdue, Today, Next 7 days and Done today. Crew land there after signing in. Tapping a task opens its detail sheet.

@@ -218,8 +218,17 @@ Inventory (counts, minimum levels, shopping list, spend per boat) · laundry · 
 | 6a | Status by date + trip calendar | Done (migration 0006 applied to demo; 151 unit/smoke tests + 54 database tests pass) |
 | 6b | Scheduling engine | Done (migration 0007/0008 applied to demo; `pg_cron` job `pegasus-generate-tasks` nightly 02:00 UTC; 159 unit/smoke + 59 database tests pass) |
 | 7 | Task experience (incl. leave) | Done (migration 0009 applied to demo; 169 unit/smoke + 65 database tests pass) |
-| 8 | Daily walkthrough + findings | Next |
-| 9–13 | | Not started |
+| 8 | Daily walkthrough + findings | Done (migration 0010 applied to demo; 175 unit/smoke + 68 database tests pass) |
+| 9 | Trips and turnovers | Next |
+| 10–13 | | Not started |
+
+**Step 8 follow-ups:**
+- Migration 0010 adds the shared **Daily walkthrough** SOP (one task per boat per day, 09:00) if it is missing; the local demo seed also includes it. The owner should review the step wording at go-live.
+- A finding can be **assigned to crew** (creates a task with `source = finding` and links it) or turned into a **work order**. Completing the task does not auto-resolve the finding; the manager resolves it.
+- **Finding photos** use the same private `photos` bucket as areas and work orders; one photo belongs to exactly one record.
+- The **Needs attention** list in Work shows flagged tasks with the crew's reason and an Open button.
+- A checklist item marked "not OK" creating a finding automatically remains a should-have after go-live (step 9).
+- Crew are notified of an assigned finding task by email/push when step 10 lands. |
 
 **Step 7 follow-ups:**
 - My tasks defaults for crew on sign-in; managers keep Today. Viewers don't see the tab.

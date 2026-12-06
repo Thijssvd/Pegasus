@@ -23,6 +23,11 @@ describe("state normalization", () => {
       normalizeSopsAndTasks(state);
       expect(state.sops.some(s => s.title === "Crew Cabin Clean & Inspect")).toBe(true);
     });
+    it("adds the Daily walkthrough SOP if missing", () => {
+      const state = { yachts: [], sops: [], tasks: [] };
+      normalizeSopsAndTasks(state);
+      expect(state.sops.some(s => s.title === "Daily walkthrough")).toBe(true);
+    });
     it("normalizes task fields", () => {
       const state = {
         yachts: [],

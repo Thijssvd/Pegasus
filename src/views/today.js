@@ -15,7 +15,7 @@ export function viewToday(){
   let h = '<div class="toolbar">';
   h += '<h2>'+fmtDate(d)+'</h2>';
   h += '<div class="toolbar-row"><select class="dateinput" id="freqFilter">'+freqOptions()+'</select><input class="dateinput" type="date" id="datePick" value="'+ds+'"></div>';
-  h += '<div class="toolbar-row"><button class="btn lite" data-action="todayJump">Today</button><button class="btn brass" data-action="addTask">+ Add task</button></div>';
+  h += '<div class="toolbar-row"><button class="btn lite" data-action="todayJump">Today</button><button class="btn brass" data-action="addTask">+ Add task</button><button class="btn lite" data-action="newFinding">Log finding</button></div>';
   h += '</div>';
 
   if(over.length){

@@ -19,7 +19,7 @@ import { areaOptions, openAreaModal, saveArea } from "./views/areas.js";
 import { installPrompt, openLeaveModal, saveLeave } from "./views/settings.js";
 import { openSopModal, saveSop, updateAnchor } from "./views/sops.js";
 import { openTripModal, saveTrip, deleteTrip } from "./views/trips.js";
-import { openFindingModal, refreshFindingAreas, saveFinding } from "./views/watch.js";
+import { openFindingModal, refreshFindingAreas, saveFinding, openAssignFindingModal, saveAssignFinding, addFindingPhoto, removeFindingPhoto } from "./views/watch.js";
 import { addWorkPhoto, openWorkModal, saveWork, workAreaOptions } from "./views/work.js";
 import { setBaseFromApp, refreshYachtsForTrips } from "./lib/trips.js";
 
@@ -165,6 +165,11 @@ export function initEvents(){
     else if(a==="installApp"){ installPrompt(); }
     else if(a==="newFinding"){ openFindingModal(el.dataset.yacht||null); }
     else if(a==="saveFinding"){ saveFinding(); }
+    else if(a==="assignFinding"){ openAssignFindingModal(el.dataset.id); }
+    else if(a==="doAssignFinding"){ saveAssignFinding(el.dataset.id); }
+    else if(a==="findingPhoto"){ ui.findingPhoto = el.dataset.id; const inp = document.getElementById("findingPhotoInput"); if(inp){ inp.value = ""; inp.click(); } }
+    else if(a==="findingDelPhoto"){ openConfirmModal({title:"Remove photo", message:"Remove this photo? This cannot be undone.", action:"doFindingDelPhoto", data:{id:el.dataset.id, photo:el.dataset.photo}, danger:true, confirmLabel:"Remove"}); }
+    else if(a==="doFindingDelPhoto"){ closeModal(); removeFindingPhoto(el.dataset.id, el.dataset.photo); }
     else if(a==="resolveFinding"){ const f=state.findings.find(x=>x.id===el.dataset.id); if(f){ f.resolved=true; f.status="resolved"; f.resolvedAt=new Date().toISOString(); } render(); }
     else if(a==="reopenFinding"){ const f=state.findings.find(x=>x.id===el.dataset.id); if(f){ f.resolved=false; f.status=f.workOrderId?"work_order":"open"; f.resolvedAt=null; } render(); }
     else if(a==="delFinding"){ openConfirmModal({title:"Delete finding", message:"Delete this finding?", action:"doDelFinding", data:{id:el.dataset.id}, danger:true, confirmLabel:"Delete"}); }
@@ -272,6 +277,7 @@ export function initEvents(){
     if(e.target.id==="f_yacht"){ const fa = document.getElementById("f_area"); if(fa) fa.innerHTML = areaOptions(e.target.value, ""); return; }
     if(e.target.id==="f_wo_yacht"){ const fa = document.getElementById("f_wo_area"); if(fa) fa.innerHTML = workAreaOptions(e.target.value, ""); return; }
     if(e.target.id==="woPhotoInput"){ const f = e.target.files && e.target.files[0]; if(f && ui.woPhoto){ addWorkPhoto(ui.woPhoto.id, ui.woPhoto.kind, f); ui.woPhoto = null; } return; }
+    if(e.target.id==="findingPhotoInput"){ const f = e.target.files && e.target.files[0]; if(f && ui.findingPhoto){ addFindingPhoto(ui.findingPhoto, f); ui.findingPhoto = null; } return; }
     if(e.target.id==="chatFileInput"){ if(e.target.files && e.target.files.length) addChatFiles(e.target.files); return; }
     if(e.target.id==="areaNote" && can("saveArea")){ const a = state.areas.find(x=>x.id===e.target.dataset.area); if(a){ a.note = e.target.value; save(); } return; }
     if(e.target.id==="areaPhotoInput"){ const f = e.target.files && e.target.files[0]; if(f) addAreaPhoto(e.target.dataset.area, f); return; }
