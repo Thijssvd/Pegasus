@@ -2,6 +2,13 @@
 
 All notable changes to Pegasus. Newest first.
 
+## 2026-12-06 — Real fleet loaded
+### Changed
+- The live database now holds the real fleet — **YTL Princess**, **The Journey**, **Alexa** and **Moonraker** — with the actual area and cabin lists from the original app (13, 17 and 11 areas; Moonraker areas still to be supplied). The fictional Aurora / Sea Breeze / Wanderer / Blue Horizon demo fleet is gone.
+- Starter SOP library re-mapped onto the real yachts (24 shared routines + Owner Suite Detail, Spa / Sauna Area Clean, Staircase & Brass Rail Polish); 14 days of routine tasks planned (218 tasks).
+- Six demo logins deleted; `thijs.v.dooren@gmail.com` is the only account (manager). Weekly report recipient set to that address.
+- New `npm run db:fleet -- --yes` loads the fleet, wipes app data and plans the next 14 days; `--dry-run` rehearses inside a rolled-back transaction and `--remove-demo-users` also deletes the demo logins.
+
 ## 2026-12-06 — Step 10b: push notifications
 ### Added
 - **Web Push on each device**: Settings → Notifications → Enable sends the browser subscription to the team database; Test shows a local notification; Turn off removes it. iPhone requires the app on the Home Screen.

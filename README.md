@@ -32,6 +32,7 @@ Other commands:
 | `npm run supabase:deploy` | Deploy server functions (`supabase/functions/`), including `send-push` |
 | `npm run push:keys` | Generate the Web Push (VAPID) key pair into `.env.local` (once) |
 | `npm run db:migrate` / `db:seed` / `db:status` | Database changes and demo data; see [docs/DATABASE.md](docs/DATABASE.md) |
+| `npm run db:fleet -- --yes` | Loads the real fleet (YTL Princess, The Journey, Alexa, Moonraker) and wipes app data; add `--dry-run` to rehearse |
 
 ## Project layout
 

@@ -3,6 +3,7 @@
 //   node scripts/db.mjs status    show which migrations are applied
 //   node scripts/db.mjs migrate   apply new files from supabase/migrations (each in a transaction)
 //   node scripts/db.mjs seed      wipe app data and load the demo fleet (only when PEGASUS_ENV=demo)
+//   node scripts/db.mjs fleet     wipe app data and load the real fleet (needs --yes)
 // Connection details come from .env.local (never committed).
 import pg from "pg";
 import { config } from "dotenv";
@@ -70,8 +71,8 @@ async function migrate(c) {
 
 async function main() {
   const cmd = process.argv[2];
-  if (!["status", "migrate", "seed"].includes(cmd)) {
-    console.log("Usage: node scripts/db.mjs <status|migrate|seed>");
+  if (!["status", "migrate", "seed", "fleet"].includes(cmd)) {
+    console.log("Usage: node scripts/db.mjs <status|migrate|seed|fleet [--yes] [--remove-demo-users] [--dry-run]>");
     process.exit(1);
   }
   const c = await connect();
@@ -82,6 +83,14 @@ async function main() {
       if (process.env.PEGASUS_ENV !== "demo") throw new Error("Refusing to seed: PEGASUS_ENV is not 'demo' in .env.local. Seeding wipes all app data.");
       const { seedDemo } = await import("./seed-demo.mjs");
       await seedDemo(c);
+    }
+    if (cmd === "fleet") {
+      const dryRun = process.argv.includes("--dry-run");
+      if (!dryRun && !process.argv.includes("--yes")) {
+        throw new Error("Refusing to load the fleet: pass --yes (this wipes all app data). Use --dry-run to rehearse.");
+      }
+      const { seedFleet } = await import("./seed-fleet.mjs");
+      await seedFleet(c, { removeDemoUsers: process.argv.includes("--remove-demo-users"), dryRun });
     }
   } finally {
     await c.end();

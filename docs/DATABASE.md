@@ -5,7 +5,7 @@ Pegasus stores its data in **Supabase**, which provides a Postgres database, log
 ## Projects
 | Project | Purpose | Data |
 |---|---|---|
-| `dcqcmbxdygmzptacfdlu` (EU, Ireland) | **Demo / test** | Fictional fleet; wiped by `npm run db:seed` |
+| `dcqcmbxdygmzptacfdlu` (EU, Ireland) | **Live app** (was demo/test) | Real fleet loaded 2026-12-06; `npm run db:seed` would replace it with the fictional demo fleet |
 | _to be created at go-live_ | **Production** | Real fleet; never seeded |
 
 Scripts read connection details from `.env.local`, which is never committed:
@@ -30,6 +30,7 @@ APP_URL=https://pegasus-interior.netlify.app
 | `npm run db:status` | Lists which migrations have been applied |
 | `npm run db:migrate` | Applies new files from `supabase/migrations/` in order. Each runs in a transaction, so a failing migration changes nothing |
 | `npm run db:seed` | **Demo only.** Wipes the app data and loads the demo fleet (logins are kept) |
+| `npm run db:fleet -- --yes` | Wipes the app data and loads the real fleet (YTL Princess, The Journey, Alexa, Moonraker) with its areas and SOPs. Add `--dry-run` to rehearse (rolled back) or `--remove-demo-users` to delete the demo logins |
 | `npm run test:db` | Permission and integrity tests against the demo project. Every test is rolled back, so the data is never changed |
 | `npm run supabase:deploy` | Deploys the server functions in `supabase/functions/` |
 | `npm run supabase:configure` | Applies the sign-in settings (app address, allowed redirects, sign-up off, minimum 8-character passwords, 24-hour links) and function secrets |
@@ -136,6 +137,14 @@ The owner's existing login (thijs.v.dooren@gmail.com) is a **manager** in the de
 - **Sea Breeze:** owner arrival next week.
 - **Wanderer:** rental changeovers; flagged task.
 - **Blue Horizon:** in the yard; varnish work order.
+
+**Real fleet (loaded 2026-12-06):**
+- **YTL Princess:** 13 areas from the original app, Owner Suite Detail routine.
+- **The Journey:** 17 areas, Spa / Sauna Area Clean routine.
+- **Alexa:** 11 areas, Staircase & Brass Rail Polish routine.
+- **Moonraker:** no areas yet; owner to supply. Only yacht-wide routines run for it.
+
+The demo logins in the table above no longer exist in this project; they were deleted with the real-fleet load and are only recreated by `db:seed` (which also restores the demo fleet).
 
 ## Legacy
 The table `app_state` holds the old one-JSON-per-user sync used by the current app. It is replaced in roadmap step 5 and then removed.
