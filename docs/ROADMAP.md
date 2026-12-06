@@ -226,6 +226,8 @@ Inventory (counts, minimum levels, shopping list, spend per boat) · laundry · 
 | 9 | Trips and turnovers | Next |
 | 10–13 | | Not started |
 
+**Decisions follow-up (2026-12-06):** crew claiming of unassigned tasks is implemented (Available to claim in My tasks + Claim in the task sheet). Current suites: 177 unit/smoke and 69 database tests pass.
+
 **Step 8 follow-ups:**
 - Migration 0010 adds the shared **Daily walkthrough** SOP (one task per boat per day, 09:00) if it is missing; the local demo seed also includes it. The owner should review the step wording at go-live.
 - A finding can be **assigned to crew** (creates a task with `source = finding` and links it) or turned into a **work order**. Completing the task does not auto-resolve the finding; the manager resolves it.
@@ -253,7 +255,6 @@ Inventory (counts, minimum levels, shopping list, spend per boat) · laundry · 
 
 **Step 6a follow-ups:**
 - Turnover checklist creation from trips is step 9; 6a only adds the calendar and per-date status.
-- The server-side generator (6b) should call `yacht_status_on`; until then phones use the same rule locally.
 - Overlap is a warning today; revisit if real trips keep clashing.
 
 **Step 5 follow-ups (small, still open):**
