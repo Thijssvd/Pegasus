@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Conversation transcript",
+    "description": "Adds a Transcript view beside Chat in the conversation header, available once a Session has messages. It reads the loaded conversation chronologically as plain text: user prompts, assistant replies, tool calls, errors, and compaction markers. Copy in the view toolbar puts the transcript on the clipboard, Load earlier messages fetches older history, and Thinking and Tools toggle reasoning and tool rows. Only the part of the Session already loaded is transcribed; the plugin adds no model requests and stores no data."
+  }
+}

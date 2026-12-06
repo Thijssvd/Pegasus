@@ -14,3 +14,7 @@ export const YCOLORS = ["#2a6f97","#6a8d3a","#9a5b8c","#b5652a"];
 
 // The AI assistant is hidden until the basics are solid (docs/REQUIREMENTS.md §10).
 export const AI_ENABLED = false;
+
+// Web Push public key (VAPID). Safe to be public; the private half lives only in
+// Supabase function secrets (see scripts/generate-vapid.mjs).
+export const VAPID_PUBLIC_KEY = "BN9shHijH17ymC4uDL_VZ2-AlOiR6kSM8gDijSQcJUZk0nSKoFfYyeraggP__6T9p_G9UJ32FojF6Wc6yAU70wI";

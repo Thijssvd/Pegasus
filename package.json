@@ -14,7 +14,8 @@
                     "db:seed":  "node scripts/db.mjs seed",
                     "test:e2e":  "node tests/e2e/auth.e2e.cjs \u0026\u0026 node tests/e2e/live.e2e.cjs",
                     "supabase:configure":  "node scripts/configure-project.mjs",
-                    "supabase:deploy":  "node scripts/deploy-functions.mjs"
+                    "supabase:deploy":  "node scripts/deploy-functions.mjs",
+                    "push:keys":  "node scripts/generate-vapid.mjs"
                 },
     "repository":  {
                        "type":  "git",

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Gesprekstranscript",
+    "description": "Voegt een weergave Transcriptie toe naast Chat in de gesprekskop, beschikbaar zodra een sessie berichten heeft. De weergave leest het geladen gesprek chronologisch als platte tekst: gebruikersvragen, antwoorden van de assistent, toolaanroepen, fouten en compactmarkeringen. Met Kopiëren in de werkbalk zet je het transcript op het klembord, met Eerdere berichten laden haal je oudere geschiedenis op, en met Denkstappen en Tools toon of verberg je denkstappen en toolregels. Alleen het al geladen deel van de sessie wordt getranscribeerd; de plugin doet geen modelaanvragen en bewaart geen gegevens."
+  }
+}

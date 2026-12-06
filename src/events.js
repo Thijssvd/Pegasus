@@ -12,6 +12,7 @@ import { newId } from "./lib/ids.js";
 import { can } from "./perms.js";
 import { ensureWeek, reconcileYacht, carryTaskToToday, toggleTaskStep, claimTask } from "./tasks.js";
 import { warnIfOnLeave } from "./leave.js";
+import { enablePush, disablePush, testPush } from "./push.js";
 import { addManualTask, closeModal, doAddTask, doEditTask, openConfirmModal, openCrewModal, openInputModal, openTaskModal, saveCrew } from "./ui/modals.js";
 import { openTaskSheet, postTaskComment, refreshTaskSheet } from "./ui/taskSheet.js";
 import { myPersonId } from "./views/mytasks.js";
@@ -135,6 +136,9 @@ export function initEvents(){
     }
     else if(a==="skipTask"){ const t = findTask(el.dataset.id); if(t) openInputModal({title:"Skip task", label:t.title, value:t.skipReason||"", multiline:true, placeholder:"Why is it being skipped?", action:"doSkipTask", data:{id:t.id}, saveLabel:"Skip task"}); }
     else if(a==="doSkipTask"){ const t = findTask(el.dataset.id); if(t){ t.status = "skipped"; t.skipReason = (document.getElementById("im_value").value||"").trim() || "Skipped by manager"; } closeModal(); render(); }
+    else if(a==="enablePush"){ enablePush().then(()=>{ render(); toast("Notifications are on for this device."); }).catch(e=>toast(e.message||friendlyError(e), "error")); }
+    else if(a==="disablePush"){ disablePush().then(()=>{ render(); toast("Notifications are off for this device."); }).catch(e=>toast(e.message||friendlyError(e), "error")); }
+    else if(a==="testPush"){ testPush().then(()=>toast("Test notification sent.")).catch(e=>toast(e.message||friendlyError(e), "error")); }
     else if(a==="carryTask"){ const t = findTask(el.dataset.id); if(t){ carryTaskToToday(t); render(); } }
     else if(a==="generateTasks"){ runGenerateTasks(); }
     else if(a==="generateTurnovers"){ runGenerateTurnovers(); }

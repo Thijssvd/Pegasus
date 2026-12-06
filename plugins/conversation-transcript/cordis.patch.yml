@@ -1,0 +1,3 @@
+- insert:
+    - id: conversation-transcript
+      name: '@local/conversation-transcript'

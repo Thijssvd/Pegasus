@@ -11,6 +11,7 @@ import { personName, state } from "../store.js";
 import { cloudStatusText, isCloud } from "../cloud.js";
 import { isManagerRole } from "../perms.js";
 import { closeModal, showSheet } from "../ui/modals.js";
+import { pushEnabledFlag, pushPermission, pushSupported } from "../push.js";
 import { accountSection, usersSection } from "./account.js";
 
 export function viewSettings(){
@@ -20,6 +21,7 @@ export function viewSettings(){
   let h = '<div class="toolbar"><h2>Crew &amp; Settings</h2></div>';
   h += accountSection();
   h += usersSection();
+  h += pushSection();
   if(isManagerRole()) h += leaveSection();
   if(isManagerRole()) h += templatesSection();
 
@@ -86,6 +88,31 @@ export function viewSettings(){
     h += '</div>';
   }
   h += '<p style="font-size:12px;color:var(--muted);margin-top:14px">'+(isCloud() ? 'Everything is saved to the shared database straight away and appears on other phones within seconds.' : 'Local development mode: data stays on this device.')+'</p>';
+  return h;
+}
+
+function pushSection(){
+  if(!isCloud()) return "";
+  let h = '<div class="sectitle">Notifications</div><div class="list" style="margin-bottom:20px">';
+  if(!pushSupported()){
+    h += '<div class="lrow"><div class="grow"><div class="nm">Not supported on this device</div><div class="rl">Open Pegasus in Chrome, Edge, Firefox or the installed iPhone app to turn on task alerts.</div></div></div>';
+    return h + '</div>';
+  }
+  const perm = pushPermission();
+  const enabled = pushEnabledFlag();
+  if(perm==="denied"){
+    h += '<div class="lrow"><div class="grow"><div class="nm">Notifications are blocked</div><div class="rl">Allow notifications for this site in the browser settings, then reload Pegasus.</div></div></div>';
+  } else if(enabled){
+    h += '<div class="lrow"><div class="grow"><div class="nm">Task alerts are on for this device</div><div class="rl">Assigned, flagged, reminders and the daily overdue summary.</div></div>';
+    h += '<button class="mini" data-action="testPush">Test</button><button class="mini" data-action="disablePush" style="color:var(--red)">Turn off</button></div>';
+  } else {
+    h += '<div class="lrow"><div class="grow"><div class="nm">Turn on task alerts</div><div class="rl">Get a phone alert when a task is assigned, flagged, due for a reminder or overdue.</div></div>';
+    h += '<button class="mini" data-action="enablePush">Enable</button></div>';
+  }
+  if(isIOS() && !isStandalone()){
+    h += '<div class="hint" style="margin:6px 0 0">On iPhone, add Pegasus to your Home Screen first (Share → Add to Home Screen), then turn notifications on inside the installed app.</div>';
+  }
+  h += '</div>';
   return h;
 }
 
