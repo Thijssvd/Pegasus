@@ -1,12 +1,11 @@
 import "./styles.css";
 import { updateUserChip } from "./accountEvents.js";
 import { isLocalMode, startAuth } from "./auth.js";
-import { flush, inLoadedRange, isCloud, reload, startCloud, stopCloud, toast, friendlyError } from "./cloud.js";
+import { flush, isCloud, reload, startCloud, stopCloud, toast, friendlyError } from "./cloud.js";
 import { KEY } from "./constants.js";
 import { ensureAreasState, normalizeSopsAndTasks, seed } from "./data/seed.js";
 import { initEvents } from "./events.js";
 import { parseYmd } from "./lib/util.js";
-import { isStaffRole } from "./perms.js";
 import { render } from "./render.js";
 import { load, normalizeLoadedState, setState, ui } from "./store.js";
 import { ensureWeek, setGenerationAllowed } from "./tasks.js";
@@ -16,8 +15,9 @@ import { initInstallPrompt } from "./views/settings.js";
 initEvents();
 initInstallPrompt();
 
-// Routine tasks are created by manager/crew devices for days whose tasks are loaded.
-setGenerationAllowed((ds) => isLocalMode() || (isCloud() && isStaffRole() && inLoadedRange(ds)));
+// Routine tasks are created by the nightly server job (generate_tasks, 14 days
+// ahead). Local development still creates them on the device so the demo works.
+setGenerationAllowed(() => isLocalMode());
 
 function loadLocalData(){
   setState(load() || seed());

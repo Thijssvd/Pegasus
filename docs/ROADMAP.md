@@ -216,8 +216,17 @@ Inventory (counts, minimum levels, shopping list, spend per boat) · laundry · 
 | 4 | Logins and users | Done |
 | 5 | Screens on the shared database, live updates, role-aware UI | Done; follow-ups below |
 | 6a | Status by date + trip calendar | Done (migration 0006 applied to demo; 151 unit/smoke tests + 54 database tests pass) |
-| 6b | Scheduling engine | Next |
-| 7–13 | | Not started |
+| 6b | Scheduling engine | Done (migration 0007/0008 applied to demo; `pg_cron` job `pegasus-generate-tasks` nightly 02:00 UTC; 159 unit/smoke + 59 database tests pass) |
+| 7 | Task experience | Next |
+| 8–13 | | Not started |
+
+**Step 6b follow-ups:**
+- The "once" frequency is still scheduled by hand from the SOP tab; the generator deliberately ignores it.
+- Go-live (13) must enable `pg_cron` on prod and run `select public.generate_tasks(current_date, 14)` once after loading the real SOPs and trips.
+- A change to an SOP updates future untouched tasks in place and asks the server to fill in new occurrences. If that call fails, the nightly job catches up.
+- The database tests cover the generator rules; add a long-run/performance check if the fleet grows well beyond 4 boats.
+- The generator's manager-only guard uses `auth.uid()`, because inside a `SECURITY DEFINER` function `current_user` is the function owner (fixed in migration 0008).
+- The Overdue section is on Today only for now; step 11 can add counts to the Overview and viewer dashboard.
 
 **Step 6a follow-ups:**
 - Turnover checklist creation from trips is step 9; 6a only adds the calendar and per-date status.

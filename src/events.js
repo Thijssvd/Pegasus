@@ -7,10 +7,10 @@ import { render } from "./render.js";
 import { findTask, save, setState, setUi, state, ui, yachtById } from "./store.js";
 import { handleAccountChange, handleAccountClick } from "./accountEvents.js";
 import { currentUser } from "./auth.js";
-import { deletePhoto, friendlyError, isCloud, toast } from "./cloud.js";
+import { deletePhoto, friendlyError, generateTasksNow, isCloud, reload, toast } from "./cloud.js";
 import { newId } from "./lib/ids.js";
 import { can } from "./perms.js";
-import { ensureWeek, reconcileYacht } from "./tasks.js";
+import { ensureWeek, reconcileYacht, carryTaskToToday } from "./tasks.js";
 import { addManualTask, closeModal, doAddTask, doEditTask, openConfirmModal, openCrewModal, openInputModal, openTaskModal, saveCrew } from "./ui/modals.js";
 import { openSearch, renderSearchResults } from "./ui/search.js";
 import { areaOptions, openAreaModal, saveArea } from "./views/areas.js";
@@ -60,6 +60,18 @@ export function importData(){
   inp.click();
 }
 
+async function runGenerateTasks(){
+  try{
+    toast("Planning the next two weeks…");
+    const n = await generateTasksNow(14);
+    await reload();
+    render();
+    toast(n ? ("Created "+n+" task"+(n===1?"":"s")+".") : "Everything was already planned.");
+  }catch(e){
+    toast("Couldn't generate tasks: "+friendlyError(e), "error");
+  }
+}
+
 export function initEvents(){
   document.addEventListener("click",e=>{
     const el = e.target.closest("[data-action]");
@@ -98,6 +110,10 @@ export function initEvents(){
       }
       closeModal(); render();
     }
+    else if(a==="skipTask"){ const t = findTask(el.dataset.id); if(t) openInputModal({title:"Skip task", label:t.title, value:t.skipReason||"", multiline:true, placeholder:"Why is it being skipped?", action:"doSkipTask", data:{id:t.id}, saveLabel:"Skip task"}); }
+    else if(a==="doSkipTask"){ const t = findTask(el.dataset.id); if(t){ t.status = "skipped"; t.skipReason = (document.getElementById("im_value").value||"").trim() || "Skipped by manager"; } closeModal(); render(); }
+    else if(a==="carryTask"){ const t = findTask(el.dataset.id); if(t){ carryTaskToToday(t); render(); } }
+    else if(a==="generateTasks"){ runGenerateTasks(); }
     else if(a==="addTask"){ addManualTask(); }
     else if(a==="doAddTask"){ doAddTask(); }
     else if(a==="todayJump"){ ui.date = ymd(new Date()); if(ui.tab==="week"){} render(); }

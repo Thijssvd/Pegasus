@@ -72,6 +72,9 @@ export function viewSettings(){
 
   if(isManagerRole()){
     h += '<div class="sectitle">Data</div><div class="list">';
+    if(isCloud()){
+      h += '<div class="lrow"><div class="grow"><div class="nm">Task planning</div><div class="rl">The server plans routine tasks 14 days ahead every night. Run it now if a change is not showing yet.</div></div><button class="mini" data-action="generateTasks">Generate 14 days</button></div>';
+    }
     h += '<div class="lrow"><div class="grow"><div class="nm">Export</div><div class="rl">'+esc(isCloud() ? "Download a copy of the current fleet data (JSON). The database is also backed up by Supabase." : backupText)+'</div></div><button class="mini" data-action="export">Export JSON</button>'+(isCloud()?'':'<button class="mini" data-action="import">Import</button>')+'</div>';
     if(!isCloud()) h += '<div class="lrow"><div class="grow"><div class="nm">Reset to demo data</div><div class="rl">Clears everything on this device and restores the starter SOP library</div></div><button class="mini" data-action="reset" style="color:#b5483d">Reset</button></div>';
     h += '</div>';

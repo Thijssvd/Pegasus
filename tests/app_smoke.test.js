@@ -83,6 +83,35 @@ describe("app smoke test", () => {
     expect(state.yachts.find((y) => y.id === yachtId).status).toBe("in-guests");
   });
 
+  it("shows overdue tasks and carries one to today", async () => {
+    const KEY = "pegasus_interior_ops_v1";
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    const d = new Date(); d.setDate(d.getDate() - 1);
+    const ds = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    saved.tasks.push({
+      id: "t_overdue_test", sopId: null, yachtId: saved.yachts[0].id, date: ds,
+      title: "Missed test task", category: "Other", dur: 0, assignee: null, status: "todo",
+      note: "", completedAt: null, source: "manual", steps: [],
+    });
+    const store = await import("../src/store.js");
+    const { render } = await import("../src/render.js");
+    store.setState(saved);
+    store.setUi({ ...store.ui, tab: "today" });
+    render();
+
+    const view = document.getElementById("view");
+    expect(view.textContent).toContain("Overdue");
+    expect(view.textContent).toContain("Missed test task");
+
+    const btn = view.querySelector('[data-action="carryTask"][data-id="t_overdue_test"]');
+    expect(btn).toBeTruthy();
+    btn.click();
+    expect(view.textContent).toContain("Carried from");
+    const after = JSON.parse(localStorage.getItem(KEY));
+    expect(after.tasks.find((t) => t.id === "t_overdue_test").status).toBe("skipped");
+    expect(after.tasks.some((t) => t.source === "manual" && t.title === "Missed test task" && t.status === "todo")).toBe(true);
+  });
+
   it("asks for confirmation before removing a photo", () => {
     const state = JSON.parse(localStorage.getItem("pegasus_interior_ops_v1"));
     const btn = document.createElement("button");

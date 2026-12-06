@@ -2,10 +2,12 @@ import { CATS, DAYS } from "../constants.js";
 import { freqLabel } from "../lib/schedule.js";
 import { newId } from "../lib/ids.js";
 import { WHEN_MAP, whenFromApplies } from "../lib/mappers.js";
-import { addDays, esc, mondayOf, ymd } from "../lib/util.js";
+import { addDays, esc, mondayOf, parseYmd, ymd } from "../lib/util.js";
 import { render } from "../render.js";
 import { state, ui, yachtById } from "../store.js";
 import { closeModal } from "../ui/modals.js";
+import { ensureWeek, resyncSopTasks } from "../tasks.js";
+import { friendlyError, generateTasksNow, isCloud, reload, toast } from "../cloud.js";
 import { areaOptions } from "./areas.js";
 
 export function viewSops(){
@@ -163,13 +165,17 @@ export function saveSop(id){
   else obj.startsOn = freq==="once" ? (prev && prev.startsOn) || null : null;
   if(prev){
     Object.assign(prev,obj);
-    // Re-plan only future tasks nobody has touched; history and work in progress stay.
-    const today = ymd(new Date());
-    state.tasks = state.tasks.filter(t=> !(t.sopId===id && t.source==="sop" && t.status==="todo" && !t.assignee && !t.note && t.date>=today));
+    // Update only future tasks nobody has touched; history and work in progress stay.
+    resyncSopTasks(prev);
   } else {
     obj.id = newId();
     state.sops.push(obj);
   }
   closeModal();
+  if(!isCloud()) ensureWeek(parseYmd(ui.date));
   render();
+  // Create any new occurrences straight away; the nightly job does this too.
+  if(isCloud()){
+    generateTasksNow(14).then(()=>reload()).catch(e=>toast(friendlyError(e), "error"));
+  }
 }

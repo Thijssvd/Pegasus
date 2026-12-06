@@ -1,18 +1,28 @@
 import { freqOptions, statusLabel } from "../lib/schedule.js";
 import { esc, fmtDate, parseYmd, ymd } from "../lib/util.js";
 import { state, ui } from "../store.js";
-import { ensureDay, matchesFilters, taskCard, tasksOn } from "../tasks.js";
+import { ensureDay, isOverdue, matchesFilters, taskCard, tasksOn } from "../tasks.js";
 
 export function viewToday(){
   const d = parseYmd(ui.date);
   ensureDay(d);
   const ds = ymd(d);
+  const todayDs = ymd(new Date());
+  const over = state.tasks
+    .filter(t=>isOverdue(t, todayDs) && matchesFilters(t))
+    .sort((a,b)=>a.date.localeCompare(b.date) || String(a.title).localeCompare(String(b.title)));
   const yachts = ui.yacht==="all" ? state.yachts : state.yachts.filter(y=>y.id===ui.yacht);
   let h = '<div class="toolbar">';
   h += '<h2>'+fmtDate(d)+'</h2>';
   h += '<div class="toolbar-row"><select class="dateinput" id="freqFilter">'+freqOptions()+'</select><input class="dateinput" type="date" id="datePick" value="'+ds+'"></div>';
   h += '<div class="toolbar-row"><button class="btn lite" data-action="todayJump">Today</button><button class="btn brass" data-action="addTask">+ Add task</button></div>';
   h += '</div>';
+
+  if(over.length){
+    h += '<section class="ysec overdue"><div class="yhead"><span class="yname" style="color:var(--red)">Overdue</span>';
+    h += '<span class="tag" style="background:var(--gray-bg);color:var(--red)">'+over.length+'</span></div>';
+    h += '<div class="tasks">'+over.map(t=>taskCard(t,{overdue:true})).join("")+'</div></section>';
+  }
 
   let totalTasks=0;
   for(const y of yachts){

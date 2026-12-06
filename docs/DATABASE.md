@@ -36,6 +36,23 @@ APP_URL=https://pegasus-interior.netlify.app
 
 **Rules for changes:** never edit a migration that has already been applied; add a new numbered file instead. Apply it to demo, run `npm run test:db`, and only then apply it to production.
 
+## Scheduled jobs and date rules
+- **`pegasus-generate-tasks`** (`pg_cron`, nightly 02:00 UTC) runs
+  `select public.generate_tasks(current_date, 14)`. It creates every routine task for the
+  next 14 days. It is idempotent and never overwrites a task somebody has touched.
+- **`public.generate_tasks(from, days)`** can also be run by a manager from
+  **Crew & Settings → Data → Generate 14 days** (managers only; the nightly job runs as the
+  database owner). `npm run db:seed` calls it at the end so a fresh demo is complete.
+- **`public.yacht_status_on(yacht, date)`** decides which routines run on a date: a trip
+  covering the date means "guests aboard"; otherwise the boat's `base_status` and the manual
+  `guests_aboard` switch apply. It mirrors `src/lib/trips.js`.
+- **`public.sop_due_on(sop, date)`** is the date rule: daily, weekly, every two weeks
+  (using `starts_on`, else a stable hash of the id), monthly, or selected weekdays.
+- **"Once" SOPs** are not generated; they are added to a day by hand from the SOP library.
+- **Permissions:** the generator is manager-only through the app and also callable by the
+  nightly job/server functions. Migration 0008 fixed the check to use `auth.uid()` because
+  inside a `SECURITY DEFINER` function `current_user` is the function owner.
+
 ## Tables
 **Shared across the fleet:**
 - `sops` (an empty yacht means "all yachts")

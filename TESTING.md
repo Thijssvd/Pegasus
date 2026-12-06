@@ -19,6 +19,7 @@ npm run test:e2e     # real-browser test of sign-in, invites and access (needs .
 | `tests/app_smoke.test.js` | Loads `index.html` plus `src/main.js` in a simulated browser (jsdom), opens every tab, adds a task, and checks that photo removal asks for confirmation. Also fails if any tracked file contains merge-conflict markers. |
 | `tests/date.test.js`, `string.test.js` | `src/lib/util.js` (dates, escaping, ids) |
 | `tests/frequency.test.js`, `tests/sop.test.js`, `tests/trips.test.js` | `src/lib/schedule.js` and `src/lib/trips.js` (when an SOP is due, which season/status applies on a date, trips and overlap) |
+| `tests/scheduler.test.js` | Overdue detection, "carry to today", and editing an SOP only changing future untouched tasks |
 | `tests/state.test.js` | `src/data/seed.js` (repairing and upgrading saved data) |
 | `tests/readiness_digest.test.js` | `src/readiness.js` (guest readiness, daily digest) |
 | `tests/matching.test.js`, `parsing.test.js`, `search_workorders.test.js` | Assistant helpers and work orders |
@@ -39,6 +40,7 @@ These tests connect to the **demo** Supabase project:
 - **Every check runs in a transaction that is rolled back,** so the demo data never changes.
 - **`api.test.js`** signs in through the real Supabase API with the app's public key.
 - **`status.test.js`** checks `yacht_status_on`: base status, the manual guests switch, a trip winning over the base status, and that crew can call it read-only.
+- **`generator.test.js`** checks `generate_tasks`: one task per cabin, no duplicates on a second run, touched tasks never overwritten, status/trip rules, weekly/monthly/biweekly dates, the manager-only guard, and that the nightly `pg_cron` job is scheduled when available.
 
 They are not part of `npm test`, because Netlify and CI don't have the database password. Run `npm run test:db` after every database change.
 ## Browser end-to-end test (`tests/e2e/auth.e2e.cjs`)

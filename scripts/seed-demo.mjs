@@ -200,6 +200,11 @@ export async function seedDemo(c) {
     throw e;
   }
 
+  // Plan the next two weeks from the seeded SOPs and trips (the nightly job does
+  // this on a live project; this makes a freshly seeded demo complete at once).
+  const planned = (await c.query("select public.generate_tasks(current_date, 14) n")).rows[0].n;
+  console.log("Routine tasks planned for the next 14 days:", planned);
+
   const counts = (await c.query(`select
     (select count(*) from public.yachts) yachts, (select count(*) from public.areas) areas,
     (select count(*) from public.sops) sops, (select count(*) from public.trips) trips,

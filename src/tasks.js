@@ -1,5 +1,5 @@
 import { freqShort, isCabinArea, isDue, sopApplies, sopAppliesOn } from "./lib/schedule.js";
-import { keyUuid, taskKey } from "./lib/ids.js";
+import { keyUuid, newId, taskKey } from "./lib/ids.js";
 
 // Cloud mode: who may create routine tasks (viewers only look). Set by main.js.
 let generationAllowed = () => true;
@@ -61,6 +61,71 @@ export function tasksOn(ds,yid){
   return state.tasks.filter(t=>t.date===ds && t.status!=="skipped" && (yid?t.yachtId===yid:true));
 }
 
+// A task from an earlier day that is still open. Its date never changes; it is
+// shown in the Overdue section instead.
+export function isOverdue(t, ds){
+  if(!t) return false;
+  return t.date < ds && (t.status==="todo" || t.status==="doing" || t.status==="flagged");
+}
+
+// "Carry to today" copies an overdue task to today and closes the original as
+// skipped, so there is exactly one open task and the history keeps the date.
+export function carryTaskToToday(t){
+  const ds = ymd(new Date());
+  if(!t || t.date >= ds) return null;
+  const time = t.dueAt ? String(t.dueAt).slice(11,16) : "";
+  const note = (t.note ? t.note + "\n" : "") + "Carried from " + t.date;
+  let copy = state.tasks.find(x => x.date===ds && x.yachtId===t.yachtId && x.title===t.title && x.source==="manual" && x.status!=="skipped");
+  if(!copy){
+    copy = {
+      ...t, id:newId(), date:ds, dueAt: time ? ds+"T"+time : null, status:"todo",
+      sopId:null, source:"manual", note,
+      startedAt:null, completedAt:null, completedBy:null,
+      signedOffBy:null, signedOffAt:null, approvalStatus:"none",
+      steps:(t.steps||[]).map(s=>({text:s.text, done:false})),
+    };
+    state.tasks.push(copy);
+  }
+  t.status = "skipped";
+  t.skipReason = "Carried to " + ds;
+  return copy;
+}
+
+// After an SOP is edited: update its future tasks that nobody has touched, drop
+// the ones that no longer apply, and leave history and work in progress alone.
+// New occurrences are created by the generator afterwards.
+export function resyncSopTasks(sop){
+  if(!sop) return;
+  const todayDs = ymd(new Date());
+  const untouched = (t) => t.status==="todo" && !t.assignee && !t.note && !t.startedAt
+    && t.approvalStatus!=="pending" && t.approvalStatus!=="approved" && t.approvalStatus!=="rejected";
+  const keep = [];
+  for(const t of state.tasks){
+    const mine = t.sopId===sop.id && t.source==="sop" && t.date>=todayDs;
+    if(!mine || !untouched(t)){ keep.push(t); continue; }
+
+    const ar = t.areaId ? state.areas.find(a=>a.id===t.areaId) : null;
+    const arOk = ar && (sop.yachtId==="all" || sop.yachtId===ar.yachtId) && isCabinArea(ar)
+      && (sop.scope==="cabin" || (sop.scope==="guestCabin" && ar.group==="Guest") || (sop.scope==="crewCabin" && ar.group==="Crew"));
+    let expected;
+    if(sop.areaId) expected = !!ar && ar.id===sop.areaId;
+    else if(sop.scope && sop.scope!=="yacht") expected = arOk;
+    else expected = !t.areaId;
+
+    if(!expected || !isDue(sop, parseYmd(t.date)) || !sopAppliesOn(sop, yachtById(ar?ar.yachtId:t.yachtId), t.date, state.trips)){
+      continue;   // no longer planned: drop the untouched task
+    }
+    t.title = ar ? (sop.title+" — "+ar.name) : sop.title;
+    t.category = sop.category;
+    t.dur = sop.dur;
+    t.dueAt = sop.time ? (t.date+"T"+sop.time) : null;
+    t.steps = (sop.steps||[]).map(text=>({text, done:false}));
+    t.requiresApproval = !!sop.requiresApproval;
+    keep.push(t);
+  }
+  state.tasks = keep;
+}
+
 export function matchesFilters(t){
   if(ui.yacht!=="all" && t.yachtId!==ui.yacht) return false;
   if(ui.crew==="none"){ if(t.assignee) return false; }
@@ -82,13 +147,17 @@ export function crewOptions(sel){
 
 export function stIcon(s){return s==="done"?"✓":s==="doing"?"◐":s==="flagged"?"!":"○";}
 
-export function taskCard(t){
+export function taskCard(t, opts){
+  opts = opts || {};
+  const todayDs = ymd(new Date());
+  const overdue = opts.overdue || isOverdue(t, todayDs);
   const y = yachtById(t.yachtId);
   const s = t.sopId ? state.sops.find(x=>x.id===t.sopId) : null;
   const meta = (s?esc(freqShort(s))+" · ":"")+esc(t.category)+(t.dur?" · "+t.dur+"m":"")+" · "+esc(y?y.name:"");
-  let h = '<article class="task st-'+t.status+'">';
+  let h = '<article class="task st-'+t.status+(overdue?" overdue":"")+'">';
   h += '<button class="stbtn" data-action="cycle" data-id="'+t.id+'" title="Change status" aria-label="Status: '+t.status+'">'+stIcon(t.status)+'</button>';
   h += '<div class="tinfo"><div class="tname">'+esc(t.title)+'</div><div class="tmeta">'+meta+'</div>';
+  if(overdue && t.status!=="done" && t.status!=="skipped") h += '<div class="tnote flag">Overdue — planned for '+esc(t.date)+'</div>';
   if(t.status==="flagged") h += '<div class="tnote flag">Flagged'+(t.flagReason?': '+esc(t.flagReason):'')+'</div>';
   if(t.approvalStatus==="pending") h += '<div class="tnote">Waiting for manager sign-off</div>';
   else if(t.approvalStatus==="approved") h += '<div class="tnote ok">Signed off</div>';
@@ -98,6 +167,8 @@ export function taskCard(t){
   h += '<div class="tctl"><select data-action="assign" data-id="'+t.id+'" title="Assign to" aria-label="Assign crew">'+crewOptions(t.assignee)+'</select>';
   h += '<button class="mini" data-action="note" data-id="'+t.id+'" title="Add note" aria-label="Add note">Note</button>';
   h += '<button class="mini" data-action="editTask" data-id="'+t.id+'" title="Edit task" aria-label="Edit task">Edit</button>';
+  if(overdue) h += '<button class="mini" data-action="carryTask" data-id="'+t.id+'" title="Copy to today">Carry to today</button>';
+  if(t.status!=="done" && t.status!=="skipped") h += '<button class="mini" data-action="skipTask" data-id="'+t.id+'" title="Skip with a reason">Skip</button>';
   h += '<button class="mini" data-action="delTask" data-id="'+t.id+'" title="Remove task" style="color:#b5483d" aria-label="Remove task">Remove</button></div>';
   h += '</article>';
   return h;

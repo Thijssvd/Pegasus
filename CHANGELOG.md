@@ -2,6 +2,22 @@
 
 All notable changes to Pegasus. Newest first.
 
+## 2026-12-06 — Step 6b: scheduling engine
+### Added
+- **Server-side task planning.** `public.generate_tasks(from, days)` creates every routine task for the next 14 days, following the status on each date (trips included) and expanding per-cabin routines. It is idempotent: running it twice creates nothing new and never overwrites a task somebody has touched.
+- **Nightly job.** Migration 0007 enables `pg_cron` and schedules `pegasus-generate-tasks` at 02:00 UTC; the migration also plans the first two weeks. 190 routine tasks were planned for the demo fleet.
+- **Manager "Generate 14 days"** button in Crew & Settings → Data, for when a change should show without waiting for the night.
+- **Overdue section** on Today: tasks from earlier days that are still open appear together, with the planned date on the card.
+- **Skip with a reason**: open tasks (and overdue ones) can be skipped with a note, kept in history.
+- **Carry to today**: copies an overdue task to today, closes the original as skipped, and keeps the original date in the record.
+- Database tests for the generator (cabin expansion, no duplicates, touched tasks preserved, status/trip rules, weekly/monthly/biweekly dates, manager-only) and unit tests for overdue, carry and SOP resync.
+
+### Changed
+- **Phones no longer create routine tasks in the shared database.** The server plans them; the phone only does this in local development mode. This removes duplicate work and makes "missed work" visible.
+- **Editing an SOP now updates future tasks in place** (only ones nobody has touched), drops tasks that are no longer planned, and asks the server to create new occurrences. History, assigned work and notes are left alone.
+- **Migration 0008** fixes a permission hole found by the new tests: inside a `SECURITY DEFINER` function `current_user` is the owner, so the generator's manager check had to use `auth.uid()` instead.
+- `npm run db:seed` now plans 14 days of routine tasks at the end, so a freshly seeded demo is complete straight away.
+
 ## 2026-12-06 — Plan review and Step 6a: status by date and trips
 ### Plan
 - **Roadmap revised after review.** Status-by-date and trips now come before the task generator (generation depends on the status on the target date). Leave warnings folded into the task-experience step. Notifications split into email first, then push. Added a production-readiness step and a reports + viewer-dashboard step.

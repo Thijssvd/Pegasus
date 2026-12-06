@@ -435,6 +435,14 @@ export async function startCloud({ render }) {
   setStatus("saved");
 }
 
+// Ask the server to plan routine tasks (idempotent; managers only, enforced in
+// the database). The nightly job calls the same function.
+export async function generateTasksNow(days = 14) {
+  const { data, error } = await supabase.rpc("generate_tasks", { p_from: ymd(new Date()), p_days: days });
+  if (error) throw error;
+  return Number(data) || 0;
+}
+
 export function stopCloud() {
   active = false;
   if (channel) { supabase.removeChannel(channel); channel = null; }
