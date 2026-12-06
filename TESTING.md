@@ -23,6 +23,7 @@ npm run test:e2e     # real-browser test of sign-in, invites and access (needs .
 | `tests/mytasks.test.js`, `tests/leave.test.js` | My tasks sections, step toggling, progress, and leave overlaps/day-off labels |
 | `tests/findings.test.js` | Finding → crew task mapping and severity/priority rules |
 | `tests/checklists.test.js` | Turnover kinds per trip type, template preference, progress, and on-device checklist generation |
+| `tests/push.test.js`, `tests/reminder.test.js` | VAPID key decoding, push support detection, and task reminder mapping |
 | `tests/state.test.js` | `src/data/seed.js` (repairing and upgrading saved data) |
 | `tests/readiness_digest.test.js` | `src/readiness.js` (guest readiness, daily digest) |
 | `tests/matching.test.js`, `parsing.test.js`, `search_workorders.test.js` | Assistant helpers and work orders |
@@ -47,6 +48,7 @@ These tests connect to the **demo** Supabase project:
 - **`comments_leave.test.js`** checks task comments (crew as self, viewer blocked), leave (staff-only read, manager-only write), flag/sign-off permissions and that a crew member can claim an unassigned task.
 - **`findings.test.js`** checks that a manager can link a finding to a task while crew cannot change findings, that staff can attach a photo to a finding (viewer cannot), and that one photo belongs to exactly one record.
 - **`turnovers.test.js`** checks `generate_turnovers`: owner/charter/rental mappings, no duplicates, per-boat template preference, manager-only generation, and that crew can tick items but only a manager signs off.
+- **`notifications.test.js`** checks the push queue: assignment and flag triggers, one reminder per task, one overdue summary per manager per day, the manager-only scan, and the push settings columns.
 
 They are not part of `npm test`, because Netlify and CI don't have the database password. Run `npm run test:db` after every database change.
 ## Browser end-to-end test (`tests/e2e/auth.e2e.cjs`)

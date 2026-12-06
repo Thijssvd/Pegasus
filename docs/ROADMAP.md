@@ -224,8 +224,18 @@ Inventory (counts, minimum levels, shopping list, spend per boat) · laundry · 
 | 7 | Task experience (incl. leave) | Done (migration 0009 applied to demo; 169 unit/smoke + 65 database tests pass) |
 | 8 | Daily walkthrough + findings | Done (migration 0010 applied to demo; 175 unit/smoke + 68 database tests pass) |
 | 9 | Trips and turnovers | Done (migration 0011 applied to demo; 187 unit/smoke + 73 database tests pass) |
-| 10b | Notifications — push | Next |
-| 10a, 11–13 | | Not started |
+| 10b | Notifications — push | Done (migrations 0012/0013 applied to demo; `send-push` deployed; 192 unit/smoke + 79 database tests pass) |
+| 10a | Notifications — email | Deferred (no verified sending domain) |
+| 11–13 | | Not started |
+
+**Step 10b follow-ups:**
+- VAPID keys were generated into `.env.local` (public key in `src/constants.js`); function secrets and the push endpoint/token were set with `npm run supabase:configure`; `send-push` was deployed with `npm run supabase:deploy`.
+- Every minute `pegasus-push` runs `push_scan` (reminders + a daily overdue summary from 06:00 UTC) and asks the Edge Function to deliver the queue.
+- Notifications: task assigned, task flagged, reminders (set in the task editor), daily overdue summary. No email yet — that stays deferred.
+- Per-device **Enable / Test / Turn off** in Settings. iPhone requires the app installed to the Home Screen; the UI says so.
+- A notification is marked sent even when that person has no devices; dead subscriptions (404/410) are removed automatically.
+- Migration 0013 removes client read access to `app_settings`, which now holds the internal push token.
+- **Real-device verification is still required** (the build environment cannot reach Apple/Google push endpoints). First check on a phone: Settings → Notifications → Enable → Test, then have a manager assign a task to that account.
 
 **Step 9 follow-ups:**
 - Migration 0011 adds `generate_turnovers` (manager-only from the app, nightly `pegasus-generate-turnovers` at 02:05 UTC), a trigger that keeps checklist due dates in step when a trip's dates change, and a backfill.

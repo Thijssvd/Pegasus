@@ -113,6 +113,7 @@ export function taskFromDb(r) {
     signoffNote: r.signoff_note || "",
     signedOffBy: r.signed_off_by || null, signedOffAt: r.signed_off_at || null,
     startedAt: r.started_at || null, completedAt: r.completed_at || null, completedBy: r.completed_by || null,
+    reminderAt: r.reminder_at || null, reminderSentAt: r.reminder_sent_at || null,
     actualMins: started && completed ? Math.max(1, Math.round((completed - started) / 60000)) : null,
     source: r.source || "manual", createdBy: r.created_by || null,
   };
@@ -126,6 +127,7 @@ export function taskToDb(t) {
     requires_signoff: !!t.requiresApproval, signoff_status: t.approvalStatus || "none",
     signoff_note: t.signoffNote || "",
     started_at: iso(t.startedAt), completed_at: iso(t.completedAt), source: t.source || "manual",
+    reminder_at: iso(t.reminderAt), reminder_sent_at: t.reminderSentAt ? iso(t.reminderSentAt) : null,
   };
 }
 

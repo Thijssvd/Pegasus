@@ -1,6 +1,6 @@
 # Pegasus — Interior Ops
 
-Pegasus is a web app (installable on phones as a PWA) for running the interior department of a small yacht fleet. It covers SOPs, daily and weekly tasks, crew assignment, findings and work orders, trip calendars, turnover checklists, guest readiness and handovers.
+Pegasus is a web app (installable on phones as a PWA) for running the interior department of a small yacht fleet. It covers SOPs, daily and weekly tasks, crew assignment, findings and work orders, trip calendars, turnover checklists, guest readiness, handovers and push notifications.
 
 Planning documents are in [`docs/`](docs/):
 - [Current state](docs/CURRENT_STATE.md)
@@ -29,7 +29,8 @@ Other commands:
 | `npm run preview` | Serves the built `dist/` locally, the same way Netlify does |
 | `npm run test:db` | Database permission tests against the demo project (needs `.env.local`) |
 | `npm run test:e2e` | Real-browser test of sign-in and invites (needs `npm run dev` running) |
-| `npm run supabase:deploy` | Deploy server functions (`supabase/functions/`) |
+| `npm run supabase:deploy` | Deploy server functions (`supabase/functions/`), including `send-push` |
+| `npm run push:keys` | Generate the Web Push (VAPID) key pair into `.env.local` (once) |
 | `npm run db:migrate` / `db:seed` / `db:status` | Database changes and demo data; see [docs/DATABASE.md](docs/DATABASE.md) |
 
 ## Project layout
@@ -71,6 +72,16 @@ Netlify deploys automatically from the `main` branch on GitHub (see `netlify.tom
 ## Signing in
 
 Everyone needs an account; there is no public sign-up. The manager invites people from **Crew & Settings → Users & access**, and gets a one-time link to send by WhatsApp or email. In development (`npm run dev`) the sign-in screen also has **Continue without account**, which runs the app with local demo data. That option doesn't exist in the live app.
+
+## Notifications (Web Push)
+
+One-time setup (already done for the demo project):
+
+1. `npm run push:keys` generates the VAPID keys into `.env.local`; copy the printed public key into `src/constants.js` (done).
+2. `npm run supabase:configure` stores the function secrets and the push endpoint/token.
+3. `npm run supabase:deploy` deploys the `send-push` function.
+
+Each person then opens **Crew & Settings → Notifications → Enable** on their phone. On iPhone the app must be added to the Home Screen first. Task assignment, flagging, reminders and the daily overdue summary arrive as phone notifications; email stays deferred until a sending domain exists.
 
 ## Secrets
 

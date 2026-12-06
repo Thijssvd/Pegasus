@@ -49,6 +49,12 @@ APP_URL=https://pegasus-interior.netlify.app
   trip/kind; a per-boat template is preferred over the shared one.
 - **Trip dates stay in step:** a trigger on `trips` updates the due date of its checklists
   when the trip's start or end date changes.
+- **`pegasus-push`** (`pg_cron`, every minute) runs `public.push_scan()` (reminders and the
+  daily overdue summary) and calls the `send-push` Edge Function with the token stored in
+  `app_settings`. Delivery is via Web Push; dead subscriptions are removed automatically.
+- **`notifications`** holds the queue (one row per person/notification); RLS lets a person
+  read only their own. `tasks.reminder_at` / `reminder_sent_at` drive reminders.
+- **`app_settings`** is server-only: clients have no read access (it holds the push token).
 - **`public.yacht_status_on(yacht, date)`** decides which routines run on a date: a trip
   covering the date means "guests aboard"; otherwise the boat's `base_status` and the manual
   `guests_aboard` switch apply. It mirrors `src/lib/trips.js`.

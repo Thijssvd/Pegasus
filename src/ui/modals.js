@@ -69,6 +69,7 @@ export function addManualTask(){
   b += '<div class="fieldrow"><div class="field"><label for="at_assign">Assign to</label><select id="at_assign">'+crewOptions(null)+'</select></div>';
   b += '<div class="field"><label for="at_prio">Priority</label><select id="at_prio"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></div></div>';
   b += '<div class="field"><label for="at_time">Due time (optional)</label><input type="time" id="at_time"></div>';
+  b += '<div class="field"><label for="at_remind">Remind me (optional)</label><input type="datetime-local" id="at_remind"></div>';
   b += '<div id="atMsg" class="authmsg error" role="alert"></div></div>';
   b += '<div class="sheet-ft"><button class="btn lite" data-action="closeModal">Cancel</button><button class="btn brass" data-action="doAddTask">Add task</button></div>';
   showSheet(b, "#im_value");
@@ -85,13 +86,21 @@ export function doAddTask(){
   const assignee = (document.getElementById("at_assign")||{}).value||null;
   const prio = (document.getElementById("at_prio")||{}).value||"normal";
   const time = (document.getElementById("at_time")||{}).value||"";
-  state.tasks.push({id:newId(),sopId:null,yachtId:yid,date:date,title:title,category:"Other",dur:0,priority:prio,assignee:assignee,status:"todo",note:"",completedAt:null,dueAt: time ? date+"T"+time : null,source:"manual",steps:[]});
+  const remind = (document.getElementById("at_remind")||{}).value||"";
+  state.tasks.push({id:newId(),sopId:null,yachtId:yid,date:date,title:title,category:"Other",dur:0,priority:prio,assignee:assignee,status:"todo",note:"",completedAt:null,dueAt: time ? date+"T"+time : null,reminderAt: remind ? new Date(remind).toISOString() : null,source:"manual",steps:[]});
   closeModal(); render();
   if(assignee) warnIfOnLeave(assignee, date);
 }
 
-export function openTaskModal(id){
-  const t = findTask(id); if(!t) return;
+function localInput(iso){
+  if(!iso) return "";
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return "";
+  const p = (n)=>String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());
+}
+
+export function openTaskModal(id){  const t = findTask(id); if(!t) return;
   let b = '<div class="sheet-hd"><h3>Edit task</h3><button data-action="closeModal">×</button></div><div class="sheet-bd">';
   b += '<div class="field"><label>Task</label><input id="et_title" value="'+esc(t.title||"")+'"></div>';
   b += '<div class="fieldrow">';
@@ -104,6 +113,7 @@ export function openTaskModal(id){
   b += '<div class="fieldrow"><div class="field"><label>Priority</label><select id="et_prio">';
   for(const [v,l] of [["normal","Normal"],["high","High"],["low","Low"]]) b += '<option value="'+v+'"'+((t.priority||"normal")===v?" selected":"")+'>'+l+'</option>';
   b += '</select></div><div class="field"><label>Due time</label><input type="time" id="et_time" value="'+esc(t.dueAt?String(t.dueAt).slice(11,16):"")+'"></div></div>';
+  b += '<div class="field"><label>Remind me</label><input type="datetime-local" id="et_remind" value="'+esc(localInput(t.reminderAt))+'"></div>';
   b += '<div class="field"><label>Note</label><textarea id="et_note" placeholder="Optional note">'+esc(t.note||"")+'</textarea></div>';
   b += '</div><div class="sheet-ft"><button class="btn lite" data-action="closeModal">Cancel</button>';
   b += '<button class="btn brass" data-action="doEditTask" data-id="'+t.id+'">Save</button></div>';
@@ -121,6 +131,10 @@ export function doEditTask(id){
   t.priority = (document.getElementById("et_prio")||{}).value || "normal";
   const time = (document.getElementById("et_time")||{}).value || "";
   t.dueAt = time ? t.date + "T" + time : null;
+  const remind = (document.getElementById("et_remind")||{}).value || "";
+  const nextReminder = remind ? new Date(remind).toISOString() : null;
+  if(nextReminder !== t.reminderAt) t.reminderSentAt = null;
+  t.reminderAt = nextReminder;
   t.note = document.getElementById("et_note").value.trim();
   closeModal(); render();
   if(t.assignee) warnIfOnLeave(t.assignee, t.date);

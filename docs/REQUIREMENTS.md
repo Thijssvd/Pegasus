@@ -122,5 +122,6 @@ Recorded 2026-12-06 after the roadmap review (full detail in `docs/ROADMAP.md` Â
 - Q21 Report recipients: the owner + an external office email (address to come).
 - Q22 Fleet data: reuse the real area lists for YTL Princess, The Journey and Alexa; Moonraker areas to come before go-live.
 - Q23 Deployment: push/deploy after step 9.
+- Q24 Push notifications: built in step 10b â€” per-device Enable/Test in Settings, task assigned/flagged, reminders from the task editor, and one daily overdue summary per manager. iPhone requires the app on the Home Screen. Email stays deferred by Q17.
 
 **Still open:** external office email address; Moonraker areas; a verified email domain (when available); optional custom domain.

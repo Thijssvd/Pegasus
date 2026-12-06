@@ -2,6 +2,28 @@
 
 All notable changes to Pegasus. Newest first.
 
+## 2026-12-06 — Step 10b: push notifications
+### Added
+- **Web Push on each device**: Settings → Notifications → Enable sends the browser subscription to the team database; Test shows a local notification; Turn off removes it. iPhone requires the app on the Home Screen.
+- **Notifications** queued by the database:
+  - task assigned to you,
+  - task flagged (to every manager, with the reason),
+  - task reminder (set in the task editor's “Remind me” field),
+  - one daily overdue summary per manager from 06:00 UTC.
+- **`send-push` Edge Function** (deployed) delivers the queue through VAPID Web Push and removes dead subscriptions.
+- **Migration 0012**: notifications table + row-level security, triggers for assignment/flagging, `push_scan`, and a `pg_cron` job `pegasus-push` every minute.
+- **Migration 0013**: clients can no longer read `app_settings` (it holds the internal push token).
+- **Reminder UI**: “Remind me” on manual tasks and in the task editor; changing it resets the sent marker.
+- **`npm run push:keys`** generates the VAPID pair into `.env.local` (public key in `src/constants.js`); `supabase:configure` sets the function secrets and push endpoint; `supabase:deploy` deploys the function.
+- Tests: 192 unit/smoke (VAPID decoding, reminder mapping) and 79 database (assignment/flag triggers, one reminder per task, one overdue summary per day, manager-only scan, push settings).
+
+### Changed
+- The task editor now saves reminder times; reminder notifications are sent once and are not repeated.
+- Deployment script keeps the Supabase CLI's home/cache inside the project so it works without a writable user profile.
+
+### Note
+- Email notifications and report emails remain **deferred** until a verified sending domain exists.
+
 ## 2026-12-06 — Step 9: trips and turnovers
 ### Added
 - **Turnover checklists from trips**: owner trips create an Owner arrival (due start) and Owner departure (due end); charters create a Charter turnover; rentals create a Rental changeover. Arrival/charter/rental checks appear 2 days before the start date; departure checks appear up to 14 days before the end date.

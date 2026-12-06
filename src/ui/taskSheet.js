@@ -36,6 +36,7 @@ function sheetHtml(t) {
   if (ar) h += '<span class="tag">' + esc(ar.name) + "</span>";
   h += '<span class="tag">' + esc(fmtDate(parseYmd(t.date))) + "</span>";
   if (t.dueAt) h += '<span class="tag">due ' + esc(String(t.dueAt).slice(11, 16)) + "</span>";
+  if (t.reminderAt) h += '<span class="tag">reminder ' + esc(fmtAt(t.reminderAt)) + "</span>";
   if (t.priority && t.priority !== "normal") h += '<span class="tag">' + esc(t.priority) + " priority</span>";
   h += '<span class="badge ' + (STATUS_CLASS[t.status] || "no") + '">' + esc(STATUS_WORD[t.status] || t.status) + "</span>";
   if (isOverdue(t, fmtDateToday())) h += '<span class="badge hi">Overdue</span>';
